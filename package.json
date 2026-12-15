@@ -1,7 +1,8 @@
 {
   "name": "gp100-companion",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.0-alpha.1",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",

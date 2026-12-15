@@ -1,35 +1,105 @@
 # GP100 Companion
 
-Windows companion app for AJAZZ GP100-family controllers (GP100 NS first, plain GP100 later).
-Button tester, rumble test and guided on-controller setup walkthroughs. See [docs/PLAN.md](docs/PLAN.md).
+A small Windows app for the **AJAZZ GP100 NS** gamepad: a live button tester, a rumble test, and
+step-by-step guides for the settings you make on the controller itself (back paddles and macros, RGB,
+vibration level, turbo, modes and pairing). Support for the plain GP100 is planned.
 
-The controller has no writable settings channel. The app never sends anything to the pad except
-an XInput rumble test, and never writes to the dongle's `1A34:F517` "Receiver Update" interface.
+> **Unofficial.** This is a fan-made project. It is not affiliated with or endorsed by AJAZZ.
+> "AJAZZ" and "GP100" are used only to say which controller the app is for.
 
-## Develop
+![The tester page: front and back of the controller with live highlights, sticks, triggers and the rumble test](docs/img/tester.png)
 
-Needs Node 22+, pnpm, Rust stable (MSVC) and VS Build Tools with the C++ tools + Windows SDK.
+**Status: alpha** (`0.1.0-alpha.1`). Tested on Windows 11 with a GP100 NS on the 2.4 GHz dongle.
+Bluetooth and the wired modes are detected, but have had less testing.
+
+## What it does
+
+- **Tester:** every button, both sticks (with deadzone ring and drift trail), both triggers, connection
+  mode (dongle, cable, Bluetooth, D-INPUT, Switch Pro) and the polling rate, live.
+- **Rumble test:** left motor, right motor or both, with a strength slider.
+- **Guides:** animated walkthroughs for each on-controller setting, with a live check where the PC can
+  see the result (for example "press M1 now" and the tester shows the button you recorded).
+- **My Setup:** a local note of what you set (paddle → button, RGB mode, vibration, turbo), because
+  the controller can't be read back.
+
+## What it can't do
+
+- **It can't change the controller's settings.** The GP100 NS has no settings channel to the PC: paddles,
+  RGB, vibration and turbo are only set with button combos on the controller. The app shows you the combos.
+- **No battery level.** The controller doesn't report it (XInput says "wired, full" on the dongle; nothing
+  over Bluetooth).
+- The only thing the app ever sends to the controller is the rumble test. It never writes to the dongle's
+  firmware-update interface (`1A34:F517`).
+
+## Download and install
+
+Get the latest build from the [Releases](https://github.com/AsefHossainKhan/ajazz-gp100-companion/releases) page.
+There are two files; pick one:
+
+| File | What |
+|---|---|
+| `GP100 Companion_<version>_x64-setup.exe` | **Installer.** Installs for your user only (no admin), adds a Start menu entry and an uninstaller. |
+| `GP100-Companion-<version>-portable.exe` | **Portable.** One exe, nothing installed. Put it anywhere and run it. |
+
+`SHA256SUMS.txt` lists the checksums if you want to check the download
+(`Get-FileHash <file>` in PowerShell).
+
+**Windows SmartScreen warning.** The app isn't code-signed, so Windows may say *"Windows protected your PC"*
+with an *unknown publisher*. Click **More info**, then **Run anyway**. Only do this for a file you
+downloaded from this repository's Releases page.
+
+**Requirements:** Windows 10 or 11 (64-bit) with the Microsoft Edge **WebView2** runtime. It comes with
+Windows 10/11, so you almost certainly have it. If the app doesn't open, install the
+[WebView2 Evergreen runtime](https://developer.microsoft.com/microsoft-edge/webview2/).
+
+## Build from source
+
+You need:
+
+- [Node.js](https://nodejs.org/) 22+ and [pnpm](https://pnpm.io/)
+- [Rust](https://rustup.rs/) stable with the MSVC toolchain (`x86_64-pc-windows-msvc`)
+- Visual Studio Build Tools with "Desktop development with C++" (MSVC + Windows SDK)
 
 ```powershell
 pnpm install
-pnpm tauri dev      # run the app
-pnpm check          # type-check + profile tests
-pnpm tauri build    # release exe + NSIS installer under src-tauri/target/release/
+pnpm tauri dev      # run the app with hot reload
+pnpm check          # type-check + tests (vitest)
+cd src-tauri; cargo test; cd ..
+pnpm tauri build    # release exe + NSIS installer
 ```
 
-## Layout
+The build puts `gp100-companion.exe` (the portable exe) in `src-tauri/target/release/` and the installer in
+`src-tauri/target/release/bundle/nsis/`.
+
+## Project layout
 
 | Path | What |
 |---|---|
-| `src/profiles/schema.ts` | Profile schema (zod; types inferred) + `validateProfile()` with cross-reference checks |
-| `src/profiles/gp100ns.json` | GP100 NS profile from `docs/controller-spec-gp100ns.md`: modes, controls, lights, battery, walkthroughs |
-| `src/profiles/gp100.json` | Plain GP100 stub (`available: false`) |
-| `src/profiles/profiles.test.ts` | Validates every bundled profile (vitest) |
-| `src/app/` | App root, model picker, sidebar shell, localStorage for the chosen model |
-| `src/pages/` | Page registry + placeholder pages (tester, walkthrough pages, About) |
-| `src/device/types.ts` | `DeviceSource` interface the UI uses; `nullDevice` until step 3 |
-| `src-tauri/src/device/` | Rust device layer (empty; step 3) |
-| `docs/` | Plan, sourced controller specs, original HTML prototype |
+| `src/profiles/` | Controller profiles as data (`gp100ns.json`, `gp100.json` stub) and their schema (zod) |
+| `src/app/` | App root, model picker, sidebar shell |
+| `src/pages/` | Tester, guide pages, Paddles, My Setup, About |
+| `src/art/` | Controller drawings (SVG front/back) with live highlights |
+| `src/guides/` | Walkthrough player and live checks |
+| `src/device/` | UI side of the device layer (types, Tauri bridge, React hook) |
+| `src/setup/` | My Setup record (local storage) |
+| `src-tauri/src/device/` | Rust device layer: XInput polling, PnP-based mode detection, rumble |
+| `src-tauri/examples/probe.rs` | Command-line probe that prints what the device layer sees |
+| `docs/` | Project plan, sourced controller specs, original HTML prototype |
 
-Walkthrough steps use `{variable}` tokens (e.g. `{paddle}`) in `text` and `highlight`; the
-walkthrough's `variables` lists the control ids the user picks from.
+Walkthrough steps use `{variable}` tokens (e.g. `{paddle}`) in `text` and `highlight`; a walkthrough's
+`variables` lists the control ids the user picks from.
+
+## Contributing
+
+Issues and pull requests are welcome, especially:
+
+- Results from a GP100 NS over Bluetooth or in the wired D-INPUT / Switch Pro modes.
+- Answers to the open questions on the guide pages (things the manual leaves unclear).
+- Plain GP100 owners: a profile for it is planned and needs testing.
+
+Please run `pnpm check` and `cargo test` before opening a PR. Never add code that writes to the controller
+or the dongle's vendor interface: a bad write can brick it.
+
+## License
+
+[MIT](LICENSE). Controller names are trademarks of their owners and are used only for identification.

@@ -1,8 +1,9 @@
 [package]
 name = "gp100-companion"
-version = "0.1.0"
-description = "GP100 Companion: tester and setup guide for AJAZZ GP100-family controllers"
-authors = ["GP100 Companion"]
+version = "0.1.0-alpha.1"
+license = "MIT"
+description = "Unofficial companion app for AJAZZ GP100-family controllers: button tester, rumble test and setup guides"
+authors = ["Asef Hossain Khan"]
 edition = "2024"
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
