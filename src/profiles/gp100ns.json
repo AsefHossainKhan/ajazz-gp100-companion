@@ -1,0 +1,561 @@
+{
+  "schemaVersion": 1,
+  "id": "gp100ns",
+  "available": true,
+  "model": {
+    "name": "AJAZZ GP100 NS",
+    "brand": "AJAZZ",
+    "shortName": "GP100 NS",
+    "tagline": "Tri-mode pad with 4 back paddles, Hall sticks and triggers",
+    "specDoc": "docs/controller-spec-gp100ns.md",
+    "fccId": "2AY3H-GP100"
+  },
+  "connectionModes": [
+    {
+      "id": "dongle",
+      "label": "2.4 GHz receiver",
+      "transport": "2.4g",
+      "api": "xinput",
+      "howToSelect": "Mode switch on the back to the dongle position; plug the receiver into the PC or the dock.",
+      "usb": { "vid": "045E", "pid": "028E" },
+      "hostName": "Xbox 360 Controller (XInput)",
+      "pairingLight": { "target": "home-ring", "colors": ["red"], "pattern": "flash", "code": "pair-dongle" },
+      "connectedLight": { "target": "home-ring", "colors": ["red"], "pattern": "solid", "code": "connected-dongle" },
+      "batteryReadable": "no",
+      "neverWrite": false,
+      "confidence": "C",
+      "sources": ["M-EN", "owner-probe"],
+      "note": "XInput reports the battery as 'wired, full', so the level can't be read."
+    },
+    {
+      "id": "wired-xinput",
+      "label": "USB-C cable (X-INPUT)",
+      "transport": "usb",
+      "api": "xinput",
+      "howToSelect": "Plug in the USB-C cable. X-INPUT is the default; the switch position doesn't matter.",
+      "usb": { "vid": "045E", "pid": "028E" },
+      "hostName": "Xbox 360 Controller (XInput)",
+      "pairingLight": null,
+      "connectedLight": { "target": "home-ring", "colors": ["red"], "pattern": "solid", "code": "wired-xinput" },
+      "batteryReadable": "no",
+      "neverWrite": false,
+      "confidence": "C",
+      "sources": ["M-EN", "owner-probe"]
+    },
+    {
+      "id": "wired-dinput",
+      "label": "USB-C cable (D-INPUT)",
+      "transport": "usb",
+      "api": "dinput",
+      "howToSelect": "On the cable, hold − (or +) for 3 s until the ring turns blue.",
+      "usb": null,
+      "hostName": "Generic DirectInput gamepad",
+      "pairingLight": null,
+      "connectedLight": { "target": "home-ring", "colors": ["blue"], "pattern": "solid", "code": "wired-dinput" },
+      "batteryReadable": "unknown",
+      "neverWrite": false,
+      "confidence": "L",
+      "sources": ["M-EN"],
+      "note": "Light is confirmed; the VID/PID is unknown (step 3 should record it)."
+    },
+    {
+      "id": "wired-switch-pro",
+      "label": "USB-C cable (Switch Pro)",
+      "transport": "usb",
+      "api": "switch-pro",
+      "howToSelect": "On the cable, hold + (or −) for 3 s until the ring turns white.",
+      "usb": null,
+      "hostName": "Pro Controller",
+      "pairingLight": null,
+      "connectedLight": { "target": "home-ring", "colors": ["white"], "pattern": "solid", "code": "wired-switch-pro" },
+      "batteryReadable": "unknown",
+      "neverWrite": false,
+      "confidence": "L",
+      "sources": ["M-EN"],
+      "note": "Real Pro Controllers are 057E:2009; this pad's id is unconfirmed."
+    },
+    {
+      "id": "bluetooth",
+      "label": "Bluetooth (PC / phone)",
+      "transport": "bluetooth",
+      "api": "ble-gamepad",
+      "howToSelect": "Mode switch to BT, hold Home 3 s, pair \"XBOX Wireless Controller\".",
+      "usb": null,
+      "hostName": "XBOX Wireless Controller",
+      "pairingLight": { "target": "home-ring", "colors": ["blue"], "pattern": "flash", "code": "pair-bt" },
+      "connectedLight": { "target": "home-ring", "colors": ["blue"], "pattern": "solid", "code": "connected-bt" },
+      "batteryReadable": "unknown",
+      "neverWrite": false,
+      "confidence": "C",
+      "sources": ["M-EN"],
+      "note": "Battery may be readable via the BLE battery service; to verify in step 3."
+    },
+    {
+      "id": "switch",
+      "label": "Nintendo Switch (NS)",
+      "transport": "bluetooth",
+      "api": "switch-pro",
+      "howToSelect": "Mode switch to NS, hold Home 3 s, then Controllers → Change Grip/Order on the Switch.",
+      "usb": null,
+      "hostName": "Pro Controller",
+      "pairingLight": { "target": "home-ring", "colors": ["yellow"], "pattern": "flash", "code": "pair-ns" },
+      "connectedLight": { "target": "home-ring", "colors": ["mode-color"], "pattern": "solid", "code": "connected-ns" },
+      "batteryReadable": "unknown",
+      "neverWrite": false,
+      "confidence": "C",
+      "sources": ["M-EN"],
+      "note": "For the Switch, not the PC. Gyro works in this mode."
+    },
+    {
+      "id": "receiver-update",
+      "label": "Receiver update interface",
+      "transport": "usb",
+      "api": "vendor-hid",
+      "howToSelect": "Appears by itself when the pad is on the cable and the dongle is plugged in.",
+      "usb": { "vid": "1A34", "pid": "F517" },
+      "hostName": "Receiver Update (vendor HID page 0xFF00, 64-byte reports)",
+      "pairingLight": null,
+      "connectedLight": null,
+      "batteryReadable": "no",
+      "neverWrite": true,
+      "confidence": "C",
+      "sources": ["owner-probe"],
+      "note": "Firmware update only. The app may detect it but must never write to it (risk of bricking)."
+    }
+  ],
+  "controls": [
+    { "id": "ls", "label": "Left stick", "short": "LS", "kind": "stick", "group": "face", "side": "left", "position": "Upper left; click = L3", "xinput": { "type": "stick", "side": "left", "click": "LEFT_THUMB" }, "confidence": "C", "sources": ["M-EN", "R-CUBIQ"], "note": "Hall effect." },
+    { "id": "dpad", "label": "D-pad", "short": "D-pad", "kind": "dpad", "group": "face", "side": "left", "position": "Lower left; swappable disc or cross cap", "xinput": { "type": "dpad" }, "confidence": "C", "sources": ["M-EN", "R-CUBIQ", "AE-NS"] },
+    { "id": "rs", "label": "Right stick", "short": "RS", "kind": "stick", "group": "face", "side": "right", "position": "Lower right; click = R3", "xinput": { "type": "stick", "side": "right", "click": "RIGHT_THUMB" }, "confidence": "C", "sources": ["M-EN"], "note": "Hall effect." },
+    { "id": "y", "label": "Y", "short": "Y", "kind": "button", "group": "face", "side": "right", "position": "Upper right diamond, top", "xinput": { "type": "button", "button": "Y" }, "nsLabel": "X", "confidence": "C", "sources": ["M-EN", "R-CUBIQ"] },
+    { "id": "x", "label": "X", "short": "X", "kind": "button", "group": "face", "side": "right", "position": "Upper right diamond, left", "xinput": { "type": "button", "button": "X" }, "nsLabel": "Y", "confidence": "C", "sources": ["M-EN", "R-CUBIQ"] },
+    { "id": "b", "label": "B", "short": "B", "kind": "button", "group": "face", "side": "right", "position": "Upper right diamond, right", "xinput": { "type": "button", "button": "B" }, "nsLabel": "A", "confidence": "C", "sources": ["M-EN", "R-CUBIQ"] },
+    { "id": "a", "label": "A", "short": "A", "kind": "button", "group": "face", "side": "right", "position": "Upper right diamond, bottom", "xinput": { "type": "button", "button": "A" }, "nsLabel": "B", "confidence": "C", "sources": ["M-EN", "R-CUBIQ"] },
+    { "id": "view", "label": "View (−)", "short": "−", "kind": "button", "group": "face", "side": "center", "position": "Top row, left of Home", "xinput": { "type": "button", "button": "BACK" }, "nsLabel": "−", "confidence": "C", "sources": ["M-EN"] },
+    { "id": "home", "label": "Home", "short": "Home", "kind": "button", "group": "face", "side": "center", "position": "Top centre, inside the glowing mode/status ring", "xinput": { "type": "button", "button": "GUIDE" }, "nsLabel": "Home", "confidence": "L", "sources": ["M-EN"], "note": "GUIDE is only visible via the undocumented XInputGetStateEx; whether this pad reports it is unverified (step 3)." },
+    { "id": "menu", "label": "Menu (+)", "short": "+", "kind": "button", "group": "face", "side": "center", "position": "Top row, right of Home", "xinput": { "type": "button", "button": "START" }, "nsLabel": "+", "confidence": "C", "sources": ["M-EN"] },
+    { "id": "screenshot", "label": "Screenshot", "short": "Shot", "kind": "button", "group": "face", "side": "center", "position": "Bottom row of 3 small keys, left (rounded-square icon)", "xinput": null, "nsLabel": "Capture", "confidence": "L", "sources": ["R-CUBIQ", "M-EN"], "note": "Controller-internal on PC." },
+    { "id": "settings", "label": "Settings", "short": "Set", "kind": "button", "group": "face", "side": "center", "position": "Bottom row of 3 small keys, middle (gear icon)", "xinput": null, "confidence": "C", "sources": ["R-CUBIQ", "M-EN"], "note": "Controller-internal: turbo, RGB." },
+    { "id": "macro", "label": "Macro", "short": "Mac", "kind": "button", "group": "face", "side": "center", "position": "Bottom row of 3 small keys, right (two-chevron diamond icon)", "xinput": null, "confidence": "L", "sources": ["R-CUBIQ", "M-EN"], "note": "Controller-internal: paddle macros, vibration." },
+    { "id": "rgb-strips", "label": "RGB light strips", "short": "RGB", "kind": "light", "group": "face", "side": "center", "position": "Along both grips' side edges", "xinput": null, "confidence": "C", "sources": ["R-CUBIQ", "M-EN"] },
+    { "id": "lb", "label": "Left bumper", "short": "LB", "kind": "button", "group": "top", "side": "left", "position": "Top edge, left bumper", "xinput": { "type": "button", "button": "LEFT_SHOULDER" }, "nsLabel": "L", "confidence": "C", "sources": ["M-EN", "R-CUBIQ"] },
+    { "id": "rb", "label": "Right bumper", "short": "RB", "kind": "button", "group": "top", "side": "right", "position": "Top edge, right bumper", "xinput": { "type": "button", "button": "RIGHT_SHOULDER" }, "nsLabel": "R", "confidence": "C", "sources": ["M-EN", "R-CUBIQ"] },
+    { "id": "lt", "label": "Left trigger", "short": "LT", "kind": "trigger", "group": "top", "side": "left", "position": "Top edge, left trigger (Hall effect)", "xinput": { "type": "trigger", "side": "left" }, "nsLabel": "ZL", "confidence": "C", "sources": ["M-EN", "AE-NS", "R-CUBIQ"] },
+    { "id": "rt", "label": "Right trigger", "short": "RT", "kind": "trigger", "group": "top", "side": "right", "position": "Top edge, right trigger (Hall effect)", "xinput": { "type": "trigger", "side": "right" }, "nsLabel": "ZR", "confidence": "C", "sources": ["M-EN", "AE-NS", "R-CUBIQ"] },
+    { "id": "trigger-stop-left", "label": "Left trigger-stop switch", "short": "L stop", "kind": "switch", "group": "underside", "side": "left", "position": "Upper back under LT: long travel (analog) / short travel (instant full)", "xinput": null, "confidence": "C", "sources": ["M-EN", "R-CUBIQ", "M-GP100"], "note": "Behaviour from the GP100 manual (L)." },
+    { "id": "trigger-stop-right", "label": "Right trigger-stop switch", "short": "R stop", "kind": "switch", "group": "underside", "side": "right", "position": "Upper back under RT: long travel (analog) / short travel (instant full)", "xinput": null, "confidence": "C", "sources": ["M-EN", "R-CUBIQ", "M-GP100"] },
+    { "id": "m1", "label": "Paddle M1", "short": "M1", "kind": "paddle", "group": "underside", "side": "left", "position": "Left hand, outer paddle", "xinput": { "type": "programmable" }, "paddle": { "hand": "left", "placement": "outer" }, "confidence": "C", "sources": ["R-CUBIQ", "M-EN"] },
+    { "id": "m3", "label": "Paddle M3", "short": "M3", "kind": "paddle", "group": "underside", "side": "left", "position": "Left hand, inner paddle (nearest centre)", "xinput": { "type": "programmable" }, "paddle": { "hand": "left", "placement": "inner" }, "confidence": "C", "sources": ["R-CUBIQ", "M-EN"] },
+    { "id": "m4", "label": "Paddle M4", "short": "M4", "kind": "paddle", "group": "underside", "side": "right", "position": "Right hand, inner paddle (nearest centre)", "xinput": { "type": "programmable" }, "paddle": { "hand": "right", "placement": "inner" }, "confidence": "C", "sources": ["R-CUBIQ", "M-EN"] },
+    { "id": "m2", "label": "Paddle M2", "short": "M2", "kind": "paddle", "group": "underside", "side": "right", "position": "Right hand, outer paddle", "xinput": { "type": "programmable" }, "paddle": { "hand": "right", "placement": "outer" }, "confidence": "C", "sources": ["R-CUBIQ", "M-EN"] },
+    { "id": "mode-switch", "label": "Mode switch", "short": "Mode", "kind": "switch", "group": "underside", "side": "center", "position": "Centre back between M3 and M4; 3 positions NS / BT / dongle (printed order seen from the back)", "xinput": null, "confidence": "C", "sources": ["R-CUBIQ", "M-EN"], "note": "Which slider position is which mode is L (spec open question 2)." },
+    { "id": "reset-hole", "label": "Reset hole", "short": "Reset", "kind": "hole", "group": "underside", "side": "left", "position": "Pinhole beside the charging pins, player's left half of the back", "xinput": null, "confidence": "C", "sources": ["R-CUBIQ", "M-EN"] }
+  ],
+  "lightCodes": [
+    { "id": "pair-ns", "meaning": "Pairing in NS (Switch) mode", "light": { "target": "home-ring", "colors": ["yellow"], "pattern": "flash" }, "confidence": "C", "sources": ["M-EN"] },
+    { "id": "connected-ns", "meaning": "Connected in NS mode", "light": { "target": "home-ring", "colors": ["mode-color"], "pattern": "solid" }, "confidence": "C", "sources": ["M-EN"], "note": "Manual: \"based on NS colour\"." },
+    { "id": "pair-bt", "meaning": "Pairing in BT mode", "light": { "target": "home-ring", "colors": ["blue"], "pattern": "flash" }, "confidence": "C", "sources": ["M-EN"] },
+    { "id": "connected-bt", "meaning": "Connected over Bluetooth", "light": { "target": "home-ring", "colors": ["blue"], "pattern": "solid" }, "confidence": "C", "sources": ["M-EN"] },
+    { "id": "pair-dongle", "meaning": "Pairing with the 2.4G receiver", "light": { "target": "home-ring", "colors": ["red"], "pattern": "flash" }, "confidence": "C", "sources": ["M-EN"] },
+    { "id": "connected-dongle", "meaning": "Connected to the 2.4G receiver", "light": { "target": "home-ring", "colors": ["red"], "pattern": "solid" }, "confidence": "C", "sources": ["M-EN"] },
+    { "id": "wired-xinput", "meaning": "Wired, X-INPUT (default)", "light": { "target": "home-ring", "colors": ["red"], "pattern": "solid" }, "confidence": "C", "sources": ["M-EN"] },
+    { "id": "wired-dinput", "meaning": "Wired, D-INPUT", "light": { "target": "home-ring", "colors": ["blue"], "pattern": "solid" }, "confidence": "C", "sources": ["M-EN"] },
+    { "id": "wired-switch-pro", "meaning": "Wired, Pro Controller (NS)", "light": { "target": "home-ring", "colors": ["white"], "pattern": "solid" }, "confidence": "C", "sources": ["M-EN"] },
+    { "id": "charging", "meaning": "Charging", "light": { "target": "home-ring", "colors": ["red"], "pattern": "flash" }, "confidence": "C", "sources": ["M-EN"] },
+    { "id": "charged", "meaning": "Fully charged", "light": { "target": "home-ring", "colors": ["red"], "pattern": "off" }, "confidence": "C", "sources": ["M-EN"] },
+    { "id": "low-battery", "meaning": "Low battery (below about 3.5 V)", "light": { "target": "home-ring", "colors": ["red"], "pattern": "fast-flash" }, "confidence": "C", "sources": ["M-EN", "M-GP100"], "note": "Threshold is L, from the GP100 manual." },
+    { "id": "calibrating", "meaning": "Stick and trigger calibration", "light": { "target": "home-ring", "colors": ["red", "green"], "pattern": "alternate" }, "confidence": "L", "sources": ["M-GP100", "M-EN"] },
+    { "id": "calibrating-gyro", "meaning": "Gyro calibration", "light": { "target": "home-ring", "colors": ["blue"], "pattern": "flash" }, "confidence": "L", "sources": ["M-GP100"] },
+    { "id": "macro-recording", "meaning": "Paddle macro recording", "light": { "target": "grip-rgb", "colors": ["white"], "pattern": "slow-flash" }, "confidence": "L", "sources": ["M-GP100"] },
+    { "id": "macro-saved", "meaning": "Paddle macro saved", "light": { "target": "grip-rgb", "colors": ["white"], "pattern": "flash-once" }, "confidence": "L", "sources": ["M-GP100"] },
+    { "id": "lock", "meaning": "Entering lock mode", "light": { "target": "all", "colors": ["current-rgb"], "pattern": "all-flash-then-off" }, "confidence": "L", "sources": ["M-EN", "M-GP100"] },
+    { "id": "waking", "meaning": "Waking / reconnecting", "light": { "target": "home-ring", "colors": ["white", "green"], "pattern": "flow" }, "confidence": "G", "sources": ["M-GP100"] },
+    { "id": "ring-follows-rgb", "meaning": "Ring mirrors the RGB effect", "light": { "target": "home-ring", "colors": ["current-rgb"], "pattern": "cycling" }, "confidence": "C", "sources": ["M-EN"] }
+  ],
+  "rgbModes": [
+    { "index": 1, "label": "Rainbow", "colorSelectable": false, "isDefault": true, "confidence": "C" },
+    { "index": 2, "label": "Single-colour breathing", "colorSelectable": true, "isDefault": false, "confidence": "C" },
+    { "index": 3, "label": "Multi-colour cycling breathing", "colorSelectable": false, "isDefault": false, "confidence": "C" },
+    { "index": 4, "label": "Single-colour steady", "colorSelectable": true, "isDefault": false, "confidence": "C" }
+  ],
+  "battery": {
+    "capacityMah": 1200,
+    "useTimeHours": [6, 8],
+    "chargeTimeHours": 3,
+    "autoSleepMinutes": 5,
+    "pairingTimeoutSeconds": 60,
+    "facts": [
+      { "id": "capacity", "label": "Battery", "value": "1200 mAh Li-polymer", "confidence": "C", "sources": ["M-EN", "R-CUBIQ", "AE-NS"] },
+      { "id": "charge-voltage", "label": "Charging voltage", "value": "DC 5 V (label: 5 V ⎓ 500 mA max)", "confidence": "C", "sources": ["M-EN"] },
+      { "id": "charge-current", "label": "Charging current", "value": "590 mA (label says 500 mA max)", "confidence": "C", "sources": ["M-EN"], "note": "Manual and label disagree; both as printed." },
+      { "id": "operating-current", "label": "Operating current", "value": "180 mA", "confidence": "C", "sources": ["M-EN"] },
+      { "id": "use-time", "label": "Use time", "value": "About 6–8 h (review: 6–7 h with RGB off)", "confidence": "C", "sources": ["M-EN", "R-CUBIQ"] },
+      { "id": "charge-time", "label": "Charge time", "value": "About 3 h", "confidence": "C", "sources": ["M-EN"] },
+      { "id": "range", "label": "Wireless range", "value": "10 m", "confidence": "C", "sources": ["M-EN"] },
+      { "id": "auto-sleep", "label": "Auto sleep", "value": "About 5 min without input", "confidence": "C", "sources": ["M-EN"] },
+      { "id": "pairing-timeout", "label": "Pairing timeout", "value": "60 s, then sleep", "confidence": "C", "sources": ["M-EN"] },
+      { "id": "charging-ways", "label": "Charging", "value": "USB-C cable or the charging dock (4 pogo pins). The dock's USB port holds the 2.4G dongle.", "confidence": "C", "sources": ["M-EN", "R-CUBIQ"] },
+      { "id": "level-xinput", "label": "Battery level on PC", "value": "Not readable over XInput (reports 'wired, full'); maybe over Bluetooth", "confidence": "C", "sources": ["owner-probe"] }
+    ]
+  },
+  "hardwareFacts": [
+    { "id": "polling", "label": "Polling rate", "value": "1000 Hz wired and 2.4G; about 125 Hz over Bluetooth", "confidence": "C", "sources": ["AE-NS", "R-CUBIQ"], "note": "Bluetooth figure is L (review measurement)." },
+    { "id": "sticks", "label": "Sticks / triggers", "value": "Hall effect", "confidence": "C", "sources": ["AE-NS", "R-CUBIQ"] },
+    { "id": "gyro", "label": "Gyro", "value": "6-axis (NS mode)", "confidence": "C", "sources": ["AE-NS", "R-CUBIQ"] },
+    { "id": "motors", "label": "Motors", "value": "Dual eccentric rotor motors (left/right); no trigger rumble", "confidence": "C", "sources": ["AE-NS", "R-CUBIQ"] },
+    { "id": "faceplate", "label": "Faceplate", "value": "Clear, magnetic, removable", "confidence": "C", "sources": ["R-CUBIQ"] },
+    { "id": "size", "label": "Size / weight", "value": "About 157.5 × 102.5 × 63 mm, 243 g", "confidence": "L", "sources": ["AE-NS", "R-CUBIQ"] },
+    { "id": "systems", "label": "Systems", "value": "Switch, Windows XP–11, Android/iOS over Bluetooth", "confidence": "C", "sources": ["M-EN"] },
+    { "id": "box", "label": "In the box", "value": "Controller, dock (kit), 2.4G dongle, USB-A→C cable, spare D-pad, manual", "confidence": "C", "sources": ["R-CUBIQ", "AE-NS"] }
+  ],
+  "walkthroughs": [
+    {
+      "id": "paddle-record",
+      "title": "Record a paddle (button or macro)",
+      "category": "paddles",
+      "summary": "Make a back paddle press one button, or play back up to 16 inputs.",
+      "requires": "connected",
+      "variables": { "paddle": { "label": "Paddle", "options": ["m1", "m2", "m3", "m4"] } },
+      "steps": [
+        { "text": "Connect the controller first (dongle, cable, BT or NS).", "highlight": ["home"], "action": "prepare", "light": null, "durationMs": 2500, "confidence": "L" },
+        { "text": "Hold Macro + {paddle} together for 3 seconds.", "highlight": ["macro", "{paddle}"], "action": "hold", "light": null, "durationMs": 3000, "confidence": "C" },
+        { "text": "That grip's light slowly flashes white: you're recording.", "highlight": ["rgb-strips"], "action": "observe", "light": { "target": "grip-rgb", "colors": ["white"], "pattern": "slow-flash", "code": "macro-recording" }, "durationMs": 2500, "confidence": "L" },
+        { "text": "Press the button(s) to record, in order (up to 16). D-pad, A/B/X/Y, LB/RB, LT/RT, −/+ and stick directions work. Timing between presses is kept.", "highlight": [], "action": "press", "light": { "target": "grip-rgb", "colors": ["white"], "pattern": "slow-flash", "code": "macro-recording" }, "durationMs": 4000, "confidence": "L" },
+        { "text": "Press {paddle} again to save. The light flashes once.", "highlight": ["{paddle}"], "action": "press", "light": { "target": "grip-rgb", "colors": ["white"], "pattern": "flash-once", "code": "macro-saved" }, "durationMs": 2000, "confidence": "L" },
+        { "text": "Press {paddle} to try it.", "highlight": ["{paddle}"], "action": "press", "light": null, "durationMs": 2000 }
+      ],
+      "result": "The paddle sends the recorded button, or plays the sequence with its original timing. Survives power-off; the reset hole wipes it.",
+      "openQuestion": "Is saving done by pressing the paddle again? Does a single-button paddle mirror a hold or send a tap?",
+      "confidence": "L",
+      "sources": ["M-EN", "M-CN", "M-GP100"]
+    },
+    {
+      "id": "paddle-clear",
+      "title": "Clear a paddle",
+      "category": "paddles",
+      "summary": "Make a paddle send nothing again.",
+      "requires": "connected",
+      "variables": { "paddle": { "label": "Paddle", "options": ["m1", "m2", "m3", "m4"] } },
+      "steps": [
+        { "text": "Hold Macro + {paddle} together for 3 seconds.", "highlight": ["macro", "{paddle}"], "action": "hold", "light": { "target": "grip-rgb", "colors": ["white"], "pattern": "slow-flash", "code": "macro-recording" }, "durationMs": 3000, "confidence": "C" },
+        { "text": "Don't press anything else. Press {paddle} again to save an empty macro.", "highlight": ["{paddle}"], "action": "press", "light": { "target": "grip-rgb", "colors": ["white"], "pattern": "flash-once", "code": "macro-saved" }, "durationMs": 2500, "confidence": "L" }
+      ],
+      "result": "The paddle sends nothing.",
+      "confidence": "L",
+      "sources": ["M-CN", "M-GP100"]
+    },
+    {
+      "id": "turbo-set",
+      "title": "Turn on rapid fire for a button",
+      "category": "turbo",
+      "summary": "Rapid fire works on A, B, X, Y, LB, RB, LT and RT.",
+      "requires": "connected",
+      "variables": { "button": { "label": "Button", "options": ["a", "b", "x", "y", "lb", "rb", "lt", "rt"] } },
+      "steps": [
+        { "text": "Hold Settings.", "highlight": ["settings"], "action": "hold", "light": null, "durationMs": 1500 },
+        { "text": "While holding Settings, press {button}.", "highlight": ["settings", "{button}"], "action": "press", "light": null, "durationMs": 1500 },
+        { "text": "Release both. Hold {button} to try it.", "highlight": ["{button}"], "action": "release", "light": null, "durationMs": 2000 }
+      ],
+      "result": "The button repeats while held.",
+      "confidence": "C",
+      "sources": ["M-EN", "M-CN"]
+    },
+    {
+      "id": "turbo-cycle",
+      "title": "Switch rapid-fire type (manual / auto / off)",
+      "category": "turbo",
+      "summary": "Repeating Settings + the same button may step manual turbo → auto turbo → off.",
+      "requires": "connected",
+      "variables": { "button": { "label": "Button", "options": ["a", "b", "x", "y", "lb", "rb", "lt", "rt"] } },
+      "steps": [
+        { "text": "Hold Settings and press {button} again.", "highlight": ["settings", "{button}"], "action": "press", "light": null, "durationMs": 2000 },
+        { "text": "Release and test: manual turbo fires while held, auto turbo keeps firing, off is a single shot.", "highlight": ["{button}"], "action": "observe", "light": null, "durationMs": 3000 }
+      ],
+      "result": "The button's rapid-fire type moves one step along the cycle.",
+      "openQuestion": "Does the NS cycle manual → auto → off like the GP100?",
+      "confidence": "G",
+      "sources": ["M-GP100"]
+    },
+    {
+      "id": "turbo-clear-all",
+      "title": "Cancel all rapid fire",
+      "category": "turbo",
+      "summary": "Restore every button to normal.",
+      "requires": "connected",
+      "steps": [
+        { "text": "Hold Settings for 3 seconds.", "highlight": ["settings"], "action": "hold", "light": null, "durationMs": 3000 }
+      ],
+      "result": "No button has rapid fire.",
+      "confidence": "C",
+      "sources": ["M-EN", "M-CN"]
+    },
+    {
+      "id": "turbo-rate",
+      "title": "Change rapid-fire speed",
+      "category": "turbo",
+      "summary": "Three speeds: fast, medium, slow.",
+      "requires": "connected",
+      "steps": [
+        { "text": "Hold Settings and push the right stick up for faster.", "highlight": ["settings", "rs"], "action": "tilt", "direction": "up", "light": null, "durationMs": 2000 },
+        { "text": "Or hold Settings and push the right stick down for slower.", "highlight": ["settings", "rs"], "action": "tilt", "direction": "down", "light": null, "durationMs": 2000, "confidence": "L" }
+      ],
+      "result": "Rapid fire uses the new speed.",
+      "levels": ["fast", "medium", "slow"],
+      "defaultLevel": "medium",
+      "confidence": "C",
+      "sources": ["M-EN", "M-CN", "M-GP100"]
+    },
+    {
+      "id": "vibration-level",
+      "title": "Change vibration strength",
+      "category": "vibration",
+      "summary": "Four levels: 100 %, 60 % (default), 30 %, off.",
+      "requires": "connected",
+      "steps": [
+        { "text": "Hold Macro and push the left stick up for stronger vibration.", "highlight": ["macro", "ls"], "action": "tilt", "direction": "up", "light": null, "durationMs": 2000, "confidence": "L" },
+        { "text": "Or hold Macro and push the left stick down for weaker (down to off).", "highlight": ["macro", "ls"], "action": "tilt", "direction": "down", "light": null, "durationMs": 2000, "confidence": "L" },
+        { "text": "Keep each hold under 5 seconds. Try the rumble test to feel the new level.", "highlight": [], "action": "observe", "light": null, "durationMs": 2500 }
+      ],
+      "result": "Vibration uses the new strength.",
+      "levels": ["100%", "60%", "30%", "0%"],
+      "defaultLevel": "60%",
+      "warning": "Holding Macro longer than 5 s may start something else (GP100 manual warning).",
+      "confidence": "C",
+      "sources": ["M-CN", "R-CUBIQ", "M-GP100"]
+    },
+    {
+      "id": "rgb-mode",
+      "title": "Change the RGB effect",
+      "category": "lighting",
+      "summary": "Rainbow, single-colour breathing, multi-colour breathing, single-colour steady.",
+      "requires": "connected",
+      "steps": [
+        { "text": "Tap Settings once.", "highlight": ["settings"], "action": "press", "light": { "target": "grip-rgb", "colors": ["current-rgb"], "pattern": "cycling" }, "durationMs": 1500 },
+        { "text": "Tap again to go to the next effect (4 in a loop).", "highlight": ["settings"], "action": "press", "light": null, "durationMs": 1500 }
+      ],
+      "result": "The grips show the next effect. Adjustable only while connected, not on the dock.",
+      "confidence": "C",
+      "sources": ["M-EN"]
+    },
+    {
+      "id": "rgb-brightness",
+      "title": "Change RGB brightness",
+      "category": "lighting",
+      "summary": "Four levels: 25, 50, 75, 100 %.",
+      "requires": "connected",
+      "steps": [
+        { "text": "Hold Settings and push the left stick right for brighter.", "highlight": ["settings", "ls"], "action": "tilt", "direction": "right", "light": null, "durationMs": 2000 },
+        { "text": "Or hold Settings and push the left stick left for dimmer.", "highlight": ["settings", "ls"], "action": "tilt", "direction": "left", "light": null, "durationMs": 2000 }
+      ],
+      "result": "The lights use the new brightness.",
+      "levels": ["25%", "50%", "75%", "100%"],
+      "confidence": "C",
+      "sources": ["M-EN", "R-CUBIQ"]
+    },
+    {
+      "id": "rgb-color",
+      "title": "Change the RGB colour",
+      "category": "lighting",
+      "summary": "Works in the single-colour effects (2 and 4).",
+      "requires": "connected",
+      "steps": [
+        { "text": "Pick effect 2 or 4 with Settings first.", "highlight": ["settings"], "action": "prepare", "light": null, "durationMs": 2000 },
+        { "text": "Press L3 or R3 (click a stick) to step to the next colour.", "highlight": ["ls", "rs"], "action": "press", "light": { "target": "grip-rgb", "colors": ["current-rgb"], "pattern": "solid" }, "durationMs": 2000, "confidence": "G" }
+      ],
+      "result": "The grips show the next colour.",
+      "openQuestion": "L3 alone, R3 alone, or both together?",
+      "confidence": "L",
+      "sources": ["M-EN", "M-GP100"]
+    },
+    {
+      "id": "rgb-off",
+      "title": "Turn the RGB lights off or on",
+      "category": "lighting",
+      "summary": "Not in the NS manual; this is the GP100 combo adapted.",
+      "requires": "connected",
+      "steps": [
+        { "text": "Hold Settings + R3 (click the right stick) for 5 seconds.", "highlight": ["settings", "rs"], "action": "hold", "light": { "target": "grip-rgb", "colors": ["current-rgb"], "pattern": "off" }, "durationMs": 5000, "confidence": "G" },
+        { "text": "Do the same again to turn them back on.", "highlight": ["settings", "rs"], "action": "observe", "light": null, "durationMs": 2000, "confidence": "G" }
+      ],
+      "result": "Lights off (or back on).",
+      "openQuestion": "How is RGB turned off on the NS?",
+      "confidence": "G",
+      "sources": ["R-CUBIQ", "M-GP100"]
+    },
+    {
+      "id": "pair-dongle",
+      "title": "Pair with the 2.4G receiver",
+      "category": "modes",
+      "summary": "Lowest latency on PC; shows up as an Xbox 360 pad.",
+      "requires": "any",
+      "steps": [
+        { "text": "Set the mode switch on the back to the dongle position.", "highlight": ["mode-switch"], "action": "prepare", "light": null, "durationMs": 2500, "confidence": "L" },
+        { "text": "Plug the receiver into the PC (or the dock's USB port).", "highlight": [], "action": "prepare", "light": null, "durationMs": 2500 },
+        { "text": "Hold Home for 3 seconds. The ring flashes red.", "highlight": ["home"], "action": "hold", "light": { "target": "home-ring", "colors": ["red"], "pattern": "flash", "code": "pair-dongle" }, "durationMs": 3000 },
+        { "text": "If it doesn't link, hold the receiver's pairing button for 3 s (its LED flashes green, then stays on).", "highlight": [], "action": "hold", "light": { "target": "dongle", "colors": ["green"], "pattern": "flash" }, "durationMs": 3000, "confidence": "L" },
+        { "text": "Linked: the ring stays red.", "highlight": ["home"], "action": "observe", "light": { "target": "home-ring", "colors": ["red"], "pattern": "solid", "code": "connected-dongle" }, "durationMs": 2000 }
+      ],
+      "result": "Connected over 2.4G as XInput 045E:028E.",
+      "warning": "Nothing pairs within 60 s → the controller sleeps.",
+      "confidence": "C",
+      "sources": ["M-EN", "M-GP100"]
+    },
+    {
+      "id": "pair-bluetooth",
+      "title": "Pair over Bluetooth (PC / phone)",
+      "category": "modes",
+      "summary": "Shows up as \"XBOX Wireless Controller\".",
+      "requires": "any",
+      "steps": [
+        { "text": "Set the mode switch on the back to BT.", "highlight": ["mode-switch"], "action": "prepare", "light": null, "durationMs": 2500, "confidence": "L" },
+        { "text": "Hold Home for 3 seconds. The ring flashes blue.", "highlight": ["home"], "action": "hold", "light": { "target": "home-ring", "colors": ["blue"], "pattern": "flash", "code": "pair-bt" }, "durationMs": 3000 },
+        { "text": "On the PC or phone, pick \"XBOX Wireless Controller\" in the Bluetooth list.", "highlight": [], "action": "prepare", "light": null, "durationMs": 3000 },
+        { "text": "Paired: the ring stays blue.", "highlight": ["home"], "action": "observe", "light": { "target": "home-ring", "colors": ["blue"], "pattern": "solid", "code": "connected-bt" }, "durationMs": 2000 }
+      ],
+      "result": "Connected over Bluetooth.",
+      "warning": "Nothing pairs within 60 s → the controller sleeps.",
+      "confidence": "C",
+      "sources": ["M-EN"]
+    },
+    {
+      "id": "pair-switch",
+      "title": "Pair with a Nintendo Switch",
+      "category": "modes",
+      "summary": "NS mode for the Switch; gyro works here.",
+      "requires": "any",
+      "steps": [
+        { "text": "Set the mode switch on the back to NS.", "highlight": ["mode-switch"], "action": "prepare", "light": null, "durationMs": 2500, "confidence": "L" },
+        { "text": "Hold Home for 3 seconds. The ring flashes yellow.", "highlight": ["home"], "action": "hold", "light": { "target": "home-ring", "colors": ["yellow"], "pattern": "flash", "code": "pair-ns" }, "durationMs": 3000 },
+        { "text": "On the Switch, open Controllers → Change Grip/Order. (Or plug the cable into the docked Switch, then unplug.)", "highlight": [], "action": "prepare", "light": null, "durationMs": 3500 },
+        { "text": "Paired: the ring stays on.", "highlight": ["home"], "action": "observe", "light": { "target": "home-ring", "colors": ["mode-color"], "pattern": "solid", "code": "connected-ns" }, "durationMs": 2000 }
+      ],
+      "result": "Connected to the Switch as a Pro Controller.",
+      "warning": "Nothing pairs within 60 s → the controller sleeps.",
+      "confidence": "C",
+      "sources": ["M-EN", "M-GP100"]
+    },
+    {
+      "id": "wired-input-mode",
+      "title": "Switch wired mode (X-INPUT / D-INPUT / Switch Pro)",
+      "category": "modes",
+      "summary": "On the cable: red = X-INPUT, blue = D-INPUT, white = Pro Controller.",
+      "requires": "wired",
+      "steps": [
+        { "text": "Plug in the USB-C cable. The ring is red (X-INPUT, the default).", "highlight": ["home"], "action": "prepare", "light": { "target": "home-ring", "colors": ["red"], "pattern": "solid", "code": "wired-xinput" }, "durationMs": 2500 },
+        { "text": "Hold − for 3 seconds. The ring turns blue: D-INPUT.", "highlight": ["view"], "action": "hold", "light": { "target": "home-ring", "colors": ["blue"], "pattern": "solid", "code": "wired-dinput" }, "durationMs": 3000, "confidence": "G" },
+        { "text": "Hold + for 3 seconds. The ring turns white: Switch Pro Controller.", "highlight": ["menu"], "action": "hold", "light": { "target": "home-ring", "colors": ["white"], "pattern": "solid", "code": "wired-switch-pro" }, "durationMs": 3000, "confidence": "G" },
+        { "text": "Watch the ring colour and the mode the app detects.", "highlight": ["home"], "action": "observe", "light": null, "durationMs": 2000 }
+      ],
+      "result": "The pad uses the chosen wired mode.",
+      "openQuestion": "Does − give D-INPUT and + give Pro Controller, or does either one cycle through all three?",
+      "confidence": "C",
+      "sources": ["M-EN", "M-GP100"]
+    },
+    {
+      "id": "sleep",
+      "title": "Turn off (sleep)",
+      "category": "power",
+      "summary": "It also sleeps by itself after about 5 minutes idle.",
+      "requires": "connected",
+      "steps": [
+        { "text": "Hold Home for 3 seconds.", "highlight": ["home"], "action": "hold", "light": { "target": "home-ring", "colors": ["mode-color"], "pattern": "off" }, "durationMs": 3000, "confidence": "L" }
+      ],
+      "result": "The controller sleeps.",
+      "openQuestion": "Home 3 s or 5 s?",
+      "confidence": "L",
+      "sources": ["M-EN", "M-GP100"]
+    },
+    {
+      "id": "wake",
+      "title": "Wake and reconnect",
+      "category": "power",
+      "summary": "Reconnects to the last host for the current switch position.",
+      "requires": "asleep",
+      "steps": [
+        { "text": "Press Home (or most buttons; not L3, R3, the paddles or the trigger switches).", "highlight": ["home"], "action": "press", "light": { "target": "home-ring", "colors": ["white", "green"], "pattern": "flow", "code": "waking" }, "durationMs": 2000, "confidence": "L" },
+        { "text": "Connected: the ring stays in the mode colour.", "highlight": ["home"], "action": "observe", "light": { "target": "home-ring", "colors": ["mode-color"], "pattern": "solid" }, "durationMs": 2000 }
+      ],
+      "result": "The controller is back on its last host.",
+      "confidence": "L",
+      "sources": ["M-GP100"]
+    },
+    {
+      "id": "calibrate",
+      "title": "Calibrate sticks, triggers and gyro",
+      "category": "calibration",
+      "summary": "Fixes drift or short trigger travel.",
+      "requires": "asleep",
+      "steps": [
+        { "text": "Start with the controller asleep (off).", "highlight": ["home"], "action": "prepare", "light": null, "durationMs": 2000 },
+        { "text": "Hold L3 (click the left stick) + RB. The ring flashes red and green.", "highlight": ["ls", "rb"], "action": "hold", "light": { "target": "home-ring", "colors": ["red", "green"], "pattern": "alternate", "code": "calibrating" }, "durationMs": 3000 },
+        { "text": "Rotate both sticks all the way round, 2 full circles.", "highlight": ["ls", "rs"], "action": "rotate", "light": { "target": "home-ring", "colors": ["red", "green"], "pattern": "alternate", "code": "calibrating" }, "durationMs": 4000 },
+        { "text": "Press both triggers all the way, 2 times.", "highlight": ["lt", "rt"], "action": "press", "light": { "target": "home-ring", "colors": ["red", "green"], "pattern": "alternate", "code": "calibrating" }, "durationMs": 3000 },
+        { "text": "Lay the controller flat and press A.", "highlight": ["a"], "action": "press", "light": null, "durationMs": 2000 },
+        { "text": "Gyro calibration runs (ring flashes blue), then it goes back to sleep. Don't move it.", "highlight": [], "action": "wait", "light": { "target": "home-ring", "colors": ["blue"], "pattern": "flash", "code": "calibrating-gyro" }, "durationMs": 4000 }
+      ],
+      "result": "Sticks, triggers and gyro are calibrated.",
+      "openQuestion": "Is the combo really L3 + RB from sleep?",
+      "confidence": "L",
+      "sources": ["M-EN", "M-CN", "M-GP100"]
+    },
+    {
+      "id": "lock",
+      "title": "Lock for transport",
+      "category": "lock",
+      "summary": "Stops buttons waking the pad in a bag. Charging once by cable unlocks it.",
+      "requires": "asleep",
+      "steps": [
+        { "text": "Start with the controller asleep (off).", "highlight": ["home"], "action": "prepare", "light": null, "durationMs": 2000 },
+        { "text": "Hold L3 + R3 + Home for 3 seconds.", "highlight": ["ls", "rs", "home"], "action": "hold", "light": null, "durationMs": 3000, "confidence": "C" },
+        { "text": "All lights flash briefly, then go off: locked.", "highlight": ["rgb-strips"], "action": "observe", "light": { "target": "all", "colors": ["current-rgb"], "pattern": "all-flash-then-off", "code": "lock" }, "durationMs": 2500 },
+        { "text": "To unlock, charge it once with the USB-C cable.", "highlight": [], "action": "prepare", "light": { "target": "home-ring", "colors": ["red"], "pattern": "flash", "code": "charging" }, "durationMs": 2500 }
+      ],
+      "result": "No button wakes it until it's charged by cable. Unlocking resets the wired mode to X-INPUT.",
+      "openQuestion": "Is lock really L3 + R3 + Home 3 s from sleep?",
+      "confidence": "L",
+      "sources": ["M-EN", "M-GP100"]
+    },
+    {
+      "id": "reset",
+      "title": "Reset the controller",
+      "category": "lock",
+      "summary": "For when it misbehaves. Wipes paddles and lighting.",
+      "requires": "any",
+      "steps": [
+        { "text": "Find the small reset hole on the back, beside the charging pins.", "highlight": ["reset-hole"], "action": "prepare", "light": null, "durationMs": 2500 },
+        { "text": "Press gently into it with a pin or SIM tool.", "highlight": ["reset-hole"], "action": "press", "light": null, "durationMs": 2000 }
+      ],
+      "result": "Paddle assignments are cleared and lighting returns to Rainbow.",
+      "warning": "You'll need to record your paddles again. Keep a copy in My Setup.",
+      "confidence": "C",
+      "sources": ["M-EN", "M-GP100"]
+    }
+  ],
+  "dangerousCombos": [
+    {
+      "id": "firmware-update-mode",
+      "label": "Firmware-update mode",
+      "input": "On the cable, hold Home + X + Y for 3 s (GP100 combo)",
+      "why": "Puts the pad into firmware-update mode. The app never uses it or sends data to the update interface; a bad update can brick the controller.",
+      "confidence": "L"
+    }
+  ],
+  "openQuestions": [
+    "Bottom-row order on the owner's unit: Screenshot · Settings (gear) · Macro, left to right?",
+    "Mode-switch positions: which slider position is NS / BT / 2.4G?",
+    "Wired −/+: does − give D-INPUT and + give Pro Controller, or does either cycle all three?",
+    "Macro save: after Macro + M1 (3 s) and the presses, does pressing M1 again save it?",
+    "Single-button paddle: does it mirror a hold or send a tap?",
+    "RGB colour: L3 alone, R3 alone, or both? How is RGB turned off?",
+    "Calibration L3 + RB from sleep, and lock L3 + R3 + Home 3 s?",
+    "Manual sleep: Home 3 s or 5 s? Rapid-fire repeat cycle manual → auto → off?"
+  ],
+  "sources": {
+    "M-EN": "AJAZZ GP100NS user manual, English pages (manuals.plus render)",
+    "M-CN": "Same manual sheet, Chinese pages",
+    "M-GP100": "Plain AJAZZ GP100 manual (manuals.plus), same firmware family",
+    "R-CUBIQ": "cubiq.ru review of the GP100 NS (text and photos)",
+    "AE-NS": "manuals.plus page from the AliExpress GP100NS listing",
+    "owner-probe": "Owner's hardware probe, recorded in docs/PLAN.md"
+  }
+}

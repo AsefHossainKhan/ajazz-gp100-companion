@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "gp100",
+  "available": false,
+  "model": {
+    "name": "AJAZZ GP100",
+    "brand": "AJAZZ",
+    "shortName": "GP100",
+    "tagline": "2 back paddles, one M key. Coming soon.",
+    "specDoc": "docs/controller-spec-gp100.md"
+  },
+  "connectionModes": [],
+  "controls": [],
+  "lightCodes": [],
+  "rgbModes": [],
+  "battery": {
+    "capacityMah": 800,
+    "useTimeHours": [6, 8],
+    "chargeTimeHours": 3,
+    "autoSleepMinutes": 5,
+    "pairingTimeoutSeconds": 60,
+    "facts": []
+  },
+  "hardwareFacts": [],
+  "walkthroughs": [],
+  "dangerousCombos": [],
+  "openQuestions": ["Stub: filled in PLAN step 7 from docs/controller-spec-gp100.md."],
+  "sources": {}
+}
