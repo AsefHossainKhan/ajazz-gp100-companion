@@ -47,32 +47,32 @@
       "label": "USB-C cable (D-INPUT)",
       "transport": "usb",
       "api": "dinput",
-      "howToSelect": "On the cable, hold − (or +) for 3 s until the ring turns blue.",
-      "usb": null,
-      "hostName": "Generic DirectInput gamepad",
+      "howToSelect": "On the cable, hold − and + together for 3 s (red → blue).",
+      "usb": { "vid": "0079", "pid": "181C" },
+      "hostName": "HID-compliant game controller (0079:181C)",
       "pairingLight": null,
       "connectedLight": { "target": "home-ring", "colors": ["blue"], "pattern": "solid", "code": "wired-dinput" },
       "batteryReadable": "unknown",
       "neverWrite": false,
-      "confidence": "L",
-      "sources": ["M-EN"],
-      "note": "Light is confirmed; the VID/PID is unknown (step 3 should record it)."
+      "confidence": "C",
+      "sources": ["M-EN", "owner-probe"],
+      "note": "Seen 2026-12-16: plain HID gamepad 0079:181C (no XInput slot)."
     },
     {
       "id": "wired-switch-pro",
       "label": "USB-C cable (Switch Pro)",
       "transport": "usb",
       "api": "switch-pro",
-      "howToSelect": "On the cable, hold + (or −) for 3 s until the ring turns white.",
-      "usb": null,
+      "howToSelect": "On the cable, hold − and + together for 3 s twice (red → blue → white).",
+      "usb": { "vid": "057E", "pid": "2009" },
       "hostName": "Pro Controller",
       "pairingLight": null,
       "connectedLight": { "target": "home-ring", "colors": ["white"], "pattern": "solid", "code": "wired-switch-pro" },
       "batteryReadable": "unknown",
       "neverWrite": false,
-      "confidence": "L",
-      "sources": ["M-EN"],
-      "note": "Real Pro Controllers are 057E:2009; this pad's id is unconfirmed."
+      "confidence": "C",
+      "sources": ["M-EN", "owner-probe"],
+      "note": "Seen 2026-12-16: USB 057E:2009, bus name \"Pro Controller\" (same id as a real Pro Controller). No XInput slot."
     },
     {
       "id": "bluetooth",
@@ -444,12 +444,12 @@
       "requires": "wired",
       "steps": [
         { "text": "Plug in the USB-C cable. The ring is red (X-INPUT, the default).", "highlight": ["home"], "action": "prepare", "light": { "target": "home-ring", "colors": ["red"], "pattern": "solid", "code": "wired-xinput" }, "durationMs": 2500 },
-        { "text": "Hold − for 3 seconds. The ring turns blue: D-INPUT.", "highlight": ["view"], "action": "hold", "light": { "target": "home-ring", "colors": ["blue"], "pattern": "solid", "code": "wired-dinput" }, "durationMs": 3000, "confidence": "G" },
-        { "text": "Hold + for 3 seconds. The ring turns white: Switch Pro Controller.", "highlight": ["menu"], "action": "hold", "light": { "target": "home-ring", "colors": ["white"], "pattern": "solid", "code": "wired-switch-pro" }, "durationMs": 3000, "confidence": "G" },
+        { "text": "Hold − and + together for 3 seconds. The ring turns blue: D-INPUT.", "highlight": ["view", "menu"], "action": "hold", "light": { "target": "home-ring", "colors": ["blue"], "pattern": "solid", "code": "wired-dinput" }, "durationMs": 3000, "confidence": "C" },
+        { "text": "Hold − and + together for 3 seconds again. The ring turns white: Switch Pro Controller.", "highlight": ["view", "menu"], "action": "hold", "light": { "target": "home-ring", "colors": ["white"], "pattern": "solid", "code": "wired-switch-pro" }, "durationMs": 3000, "confidence": "C" },
+        { "text": "Hold − and + together for 3 seconds once more to go back to red (X-INPUT). Holding − or + alone does nothing.", "highlight": ["view", "menu"], "action": "hold", "light": { "target": "home-ring", "colors": ["red"], "pattern": "solid", "code": "wired-xinput" }, "durationMs": 3000, "confidence": "C" },
         { "text": "Watch the ring colour and the mode the app detects.", "highlight": ["home"], "action": "observe", "light": null, "durationMs": 2000 }
       ],
       "result": "The pad uses the chosen wired mode.",
-      "openQuestion": "Does − give D-INPUT and + give Pro Controller, or does either one cycle through all three?",
       "confidence": "C",
       "sources": ["M-EN", "M-GP100"]
     },
@@ -545,7 +545,6 @@
   "openQuestions": [
     "Bottom-row order on the owner's unit: Screenshot · Settings (gear) · Macro, left to right?",
     "Mode-switch positions: which slider position is NS / BT / 2.4G?",
-    "Wired −/+: does − give D-INPUT and + give Pro Controller, or does either cycle all three?",
     "Macro save: after Macro + M1 (3 s) and the presses, does pressing M1 again save it?",
     "Single-button paddle: does it mirror a hold or send a tap?",
     "RGB colour: L3 alone, R3 alone, or both? How is RGB turned off?",

@@ -226,6 +226,8 @@ pub fn parse_vid_pid(s: &str) -> Option<(u16, u16)> {
 pub const XBOX360: (u16, u16) = (0x045E, 0x028E);
 pub const RECEIVER_UPDATE: (u16, u16) = (0x1A34, 0xF517);
 pub const SWITCH_PRO: (u16, u16) = (0x057E, 0x2009);
+/// GP100 NS in wired D-INPUT mode (seen 2026-12-16). 0079 is a generic gamepad-chip vendor id.
+pub const GP100NS_DINPUT: (u16, u16) = (0x0079, 0x181C);
 
 /// A device that matters to the app, with its guessed connection mode.
 #[derive(Clone, Debug, Serialize, PartialEq)]
@@ -319,7 +321,14 @@ pub fn classify(nodes: &[PnpNode]) -> Detection {
                 true,
             ));
         } else if en == "USB" && id == Some(SWITCH_PRO) {
-            devices.push(mk(Some("wired-switch-pro"), "G", "057E:2009 = Nintendo Switch Pro Controller id".into(), false));
+            devices.push(mk(
+                Some("wired-switch-pro"),
+                "L",
+                "057E:2009 \"Pro Controller\" on USB: the pad's wired Switch mode (a real Pro Controller has the same id)".into(),
+                false,
+            ));
+        } else if en == "USB" && id == Some(GP100NS_DINPUT) {
+            devices.push(mk(Some("wired-dinput"), "C", "0079:181C on USB: the pad's wired D-INPUT mode".into(), false));
         } else if (en == "BTHENUM" || en == "BTHLE") && n.instance_id.to_ascii_uppercase().contains("\\DEV_") {
             let l = n.label();
             if l.contains("xbox wireless controller") {
@@ -330,9 +339,10 @@ pub fn classify(nodes: &[PnpNode]) -> Detection {
         } else if en == "HID" && n.is_hid_gamepad() && !n.instance_id.to_ascii_uppercase().contains("&IG_") {
             // Non-XInput gamepads (e.g. D-INPUT mode). XInput pads' HID nodes carry IG_xx.
             if let Some(i) = id {
-                if i != RECEIVER_UPDATE && i != XBOX360 {
+                // Known ids are reported once, from their USB node.
+                if ![RECEIVER_UPDATE, XBOX360, SWITCH_PRO, GP100NS_DINPUT].contains(&i) {
                     devices.push(mk(
-                        if i == SWITCH_PRO { Some("wired-switch-pro") } else { None },
+                        None,
                         "G",
                         "HID gamepad that is not XInput (D-INPUT or Switch mode?)".into(),
                         false,
@@ -613,6 +623,32 @@ mod tests {
         assert_eq!(d.mode_id.as_deref(), Some("bluetooth"));
         let unk = d.devices.iter().find(|x| x.mode_id.is_none()).unwrap();
         assert_eq!((unk.vid.as_deref(), unk.pid.as_deref()), (Some("1234"), Some("5678")));
+    }
+
+    #[test]
+    fn classify_wired_dinput_and_switch_pro_once_each() {
+        // Observed 2026-12-16: USB node plus HID child for each mode.
+        let hid = |id: &str| PnpNode {
+            instance_id: id.into(),
+            present: true,
+            hardware_ids: vec!["HID_DEVICE_UP:0001_U:0005".into()],
+            ..Default::default()
+        };
+        let d = classify(&[
+            receiver(true),
+            usb("USB\\VID_0079&PID_181C\\7&DD4F675&0&3", true, "Port_#0003.Hub_#0007", &[]),
+            hid("HID\\VID_0079&PID_181C\\8&5B6F18C&0&0000"),
+        ]);
+        assert_eq!(d.mode_id.as_deref(), Some("wired-dinput"));
+        assert_eq!(d.devices.len(), 2); // receiver + D-INPUT, no HID duplicate
+
+        let d = classify(&[
+            receiver(true),
+            usb("USB\\VID_057E&PID_2009\\000000000001", true, "Port_#0003.Hub_#0007", &[]),
+            hid("HID\\VID_057E&PID_2009\\8&35C399E5&2&0000"),
+        ]);
+        assert_eq!(d.mode_id.as_deref(), Some("wired-switch-pro"));
+        assert_eq!(d.devices.len(), 2);
     }
 
     #[test]

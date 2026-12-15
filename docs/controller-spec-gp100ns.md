@@ -78,8 +78,8 @@ Positions are given for the player holding the pad normally (face toward the pla
 | **BT** (PC, Android, iOS) | Mode switch → BT | Flashes **blue** → steady blue | BT name **"XBOX Wireless Controller"** | C | [M-EN] "BT: XBOX Wireless Controller", [M-GP100] |
 | **2.4G receiver** | Mode switch → dongle | Flashes **red** → steady red | XInput Xbox 360 pad **`045E:028E`** | C | [M-EN], owner probe (PLAN.md) |
 | **Wired** | Plug USB-C cable (switch position doesn't matter) | **Solid red** (X-INPUT, default) | XInput Xbox 360 pad **`045E:028E`** | C | [M-EN], owner probe |
-| Wired, D-INPUT | −/+ held 3 s (see 2.3) | Solid **blue** | Generic DirectInput HID pad, VID/PID unknown | C (light), G (identity) | [M-EN] |
-| Wired, Switch Pro (NS) | −/+ held 3 s (see 2.3) | Solid **white** | Switch Pro Controller. VID/PID unknown; real Pro Controllers are `057E:2009` | C (light), G (VID/PID) | [M-EN] |
+| Wired, D-INPUT | −/+ held 3 s (see 2.3) | Solid **blue** | HID game controller **`0079:181C`** | C | [M-EN], owner probe 2026-12-16 |
+| Wired, Switch Pro (NS) | −/+ held 3 s (see 2.3) | Solid **white** | "Pro Controller" **`057E:2009`** (same id as a real Pro Controller) | C | [M-EN], owner probe 2026-12-16 |
 | Dongle in **update mode** | Happens when the pad is on the cable | – | "Receiver Update" `1A34:F517`, vendor HID page `0xFF00`. **Firmware only: never write** | C | owner probe (PLAN.md) |
 
 Polling rate: 1000 Hz wired and 2.4G (**C** [AE-NS], [R-CUBIQ]); about 125 Hz over Bluetooth (**L**, review measurement [R-CUBIQ]).
@@ -105,9 +105,10 @@ Polling rate: 1000 Hz wired and 2.4G (**C** [AE-NS], [R-CUBIQ]); about 125 Hz ov
 
 ### 2.3 Wired X-INPUT ↔ D-INPUT ↔ Switch Pro
 
-- With the cable in, **press and hold − or + for 3 s**. The manual (EN) says *"−/+ button press 3s to switch to D_INPUT mode (blue) / Pro Controller (NS) mode (white)"*. **C**
+- With the cable in, **press and hold − and + together for 3 s**; each hold steps X-INPUT (red) → D-INPUT (blue) → Pro Controller (white) → X-INPUT. Holding − or + alone does nothing. **C** (owner check 2026-12-16)
+- Original reading: The manual (EN) says *"−/+ button press 3s to switch to D_INPUT mode (blue) / Pro Controller (NS) mode (white)"*. **C**
 - Light: red = X-INPUT (default), blue = D-INPUT, white = Pro Controller. **C** [M-EN] light table
-- Two readings of this, and the manual doesn't settle it: (a) **−** held 3 s → D-INPUT and **+** held 3 s → Pro Controller, or (b) either key held 3 s cycles X → D → NS → X. The plain-GP100 manual describes a cycle ("hold +/− 3 s to switch between X_input/D_input/NS"). **G**. **Owner check: hold − alone for 3 s and note the colour, then + alone.**
+- Settled: it is the cycle the plain-GP100 manual describes ("hold +/− 3 s to switch between X_input/D_input/NS"), with both keys held together.
 - The owner confirmed that −/+ held 3 s wired changes mode (PLAN.md). **C**
 
 ---
@@ -240,7 +241,7 @@ The ring is the manual's "mode indicator light" and also "follows changes in the
 
 1. **Bottom-row order on the owner's unit**: Screenshot · Settings (gear) · Macro, left to right? (Confirmed on a white review unit only.)
 2. **Mode-switch positions**: which slider position is NS / BT / 2.4G (printed order "NS/BT/⚲" seen from the back)?
-3. **−/+ wired switch**: does − give D-INPUT and + give Pro Controller, or does either one cycle through all three?
+3. ~~**−/+ wired switch**~~ Answered 2026-12-16: hold − and + together 3 s; cycles red → blue → white → red.
 4. **Macro save step**: after Macro + M1 (3 s) and the button presses, does pressing **M1** again save it (light flashes once)?
 5. **Single-button paddle**: does it mirror a hold or send a tap? (The app's tester can measure this.)
 6. **RGB colour switching**: L3 alone, R3 alone, or both? And how do you turn RGB off?
