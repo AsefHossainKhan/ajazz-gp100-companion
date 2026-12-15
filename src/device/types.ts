@@ -1,58 +1,146 @@
 /**
- * Device layer seam (implemented in step 3 of docs/PLAN.md).
+ * Device layer contract (Rust side: `src-tauri/src/device/`).
  *
- * The Rust side (`src-tauri/src/device/`) will poll XInput and enumerate HID
- * devices read-only, then stream `PadState` snapshots to the UI. The UI talks
- * only to `DeviceSource`, so pages can be built against `nullDevice` now.
+ * The Rust back end polls XInput at ~250 Hz and pushes `PadState` snapshots
+ * (~60 Hz) as the `pad-state` event. Detection reads Windows' PnP database
+ * only (no device is opened). The UI talks only to `DeviceSource`.
  *
  * Never send output/feature reports to the controller or the dongle's
- * 1A34:F517 "Receiver Update" interface.
+ * 1A34:F517 "Receiver Update" interface. Rumble (XInputSetState) is the only
+ * write, and it always stops by itself.
  */
 import type { XInputButton } from "../profiles/schema";
 
-/** One XInput snapshot. Sticks -32768..32767, triggers 0..255. */
+export interface Stick {
+  /** Raw XInput value, -32768..32767 (up = positive y). */
+  x: number;
+  y: number;
+  /** Normalized -1..1, no deadzone. */
+  nx: number;
+  ny: number;
+  /** Normalized with XInput's recommended radial deadzone (7849 left, 8689 right). */
+  dx: number;
+  dy: number;
+}
+
+export interface Trigger {
+  /** Raw 0..255. */
+  raw: number;
+  /** 0..1, no threshold. */
+  value: number;
+  /** 0..1 above XInput's threshold (30). */
+  dvalue: number;
+  pressed: boolean;
+}
+
+/** One XInput snapshot. */
 export interface PadState {
-  slot: number;
+  connected: boolean;
+  /** XInput user index 0..3 shown, or null. */
+  slot: number | null;
+  /** Which of the 4 XInput slots have a pad. */
+  slots: [boolean, boolean, boolean, boolean];
+  /** XInput dwPacketNumber; changes whenever the input changes. */
   packet: number;
-  buttons: Partial<Record<XInputButton, boolean>>;
-  leftStick: { x: number; y: number };
-  rightStick: { x: number; y: number };
-  leftTrigger: number;
-  rightTrigger: number;
+  buttonsRaw: number;
+  /** Pressed buttons by XInput name. GUIDE only if `guideApi`. */
+  pressed: XInputButton[];
+  leftStick: Stick;
+  rightStick: Stick;
+  leftTrigger: Trigger;
+  rightTrigger: Trigger;
+  /** Hidden XInputGetStateEx is in use, so GUIDE (Home) can appear. */
+  guideApi: boolean;
+  /** GUIDE was seen pressed this session (proves the pad sends Home). */
+  guideSeen: boolean;
+  /** Measured rates, per second. On the dongle the packet number advances on every read, so packetHz ≈ pollHz. */
+  pollHz: number;
+  packetHz: number;
   timestampMs: number;
 }
 
 export interface DetectedDevice {
-  /** Matches a `connectionModes[].id` in the active profile, or null if unknown. */
+  /** Matches a `connectionModes[].id` in the profile, or null for an unknown gamepad. */
   modeId: string | null;
-  vid: string;
-  pid: string;
+  confidence: "C" | "L" | "G";
+  reason: string;
+  vid: string | null;
+  pid: string | null;
   product: string | null;
-  xinputSlot: number | null;
+  instanceId: string;
+  /** Interfaces the app must never send anything to. */
+  neverWrite: boolean;
+}
+
+export interface Detection {
+  /** Best guess for the current connection (`connectionModes[].id`), or null. */
+  modeId: string | null;
+  /** linked = pad talking through the dongle; waiting = dongle in, pad not linked. */
+  dongle: "absent" | "linked" | "waiting";
+  devices: DetectedDevice[];
 }
 
 export interface BatteryInfo {
-  /** null = not readable in this mode (e.g. dongle reports "wired, full"). */
+  source: "xinput" | "bluetooth" | "none";
+  /** Exact percent (Bluetooth only); null = not readable. */
   percent: number | null;
-  source: "xinput" | "ble" | "none";
+  /** XInput's coarse level; null = not readable. */
+  level: "empty" | "low" | "medium" | "full" | null;
+  /** null = not known. */
+  charging: boolean | null;
+  /** What XInput said, e.g. "wired/full" (shown raw, never as a reading). */
+  xinputRaw: string | null;
+  note: string;
 }
 
 export interface DeviceSource {
   /** Subscribe to state snapshots; returns an unsubscribe function. */
-  onState(cb: (s: PadState | null) => void): () => void;
-  detect(): Promise<DetectedDevice[]>;
+  onState(cb: (s: PadState) => void): () => void;
+  state(): Promise<PadState>;
+  detect(): Promise<Detection>;
   battery(): Promise<BatteryInfo>;
-  /** XInputSetState: motor speeds 0..65535. The only thing ever sent to the pad. */
+  /** XInputSetState: motor speeds 0..65535; stops by itself after durationMs (max 3000). */
   rumble(left: number, right: number, durationMs: number): Promise<void>;
+  stopRumble(): Promise<void>;
 }
 
-/** Placeholder until step 3: no device, nothing sent anywhere. */
+const zeroStick: Stick = { x: 0, y: 0, nx: 0, ny: 0, dx: 0, dy: 0 };
+const zeroTrigger: Trigger = { raw: 0, value: 0, dvalue: 0, pressed: false };
+
+export const emptyPadState: PadState = {
+  connected: false,
+  slot: null,
+  slots: [false, false, false, false],
+  packet: 0,
+  buttonsRaw: 0,
+  pressed: [],
+  leftStick: zeroStick,
+  rightStick: zeroStick,
+  leftTrigger: zeroTrigger,
+  rightTrigger: zeroTrigger,
+  guideApi: false,
+  guideSeen: false,
+  pollHz: 0,
+  packetHz: 0,
+  timestampMs: 0,
+};
+
+/** No device, nothing sent anywhere (browser preview, tests). */
 export const nullDevice: DeviceSource = {
   onState: (cb) => {
-    cb(null);
+    cb(emptyPadState);
     return () => {};
   },
-  detect: async () => [],
-  battery: async () => ({ percent: null, source: "none" }),
+  state: async () => emptyPadState,
+  detect: async () => ({ modeId: null, dongle: "absent", devices: [] }),
+  battery: async () => ({
+    source: "none",
+    percent: null,
+    level: null,
+    charging: null,
+    xinputRaw: null,
+    note: "No device access outside the desktop app.",
+  }),
   rumble: async () => {},
+  stopRumble: async () => {},
 };

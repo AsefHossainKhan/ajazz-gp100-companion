@@ -210,3 +210,19 @@ button { font: inherit; color: inherit; }
 .badge-C { color: var(--conf-c); }
 .badge-L { color: var(--conf-l); }
 .badge-G { color: var(--conf-g); }
+
+/* ---------- device debug (step 3; replaced by the tester in step 4) ---------- */
+
+.device-debug { margin: 16px 0 24px; }
+.device-debug .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 10px; }
+.debug-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.debug-json {
+  margin: 0;
+  max-height: 420px;
+  overflow: auto;
+  font-size: .75rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 10px;
+}

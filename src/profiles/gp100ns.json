@@ -25,7 +25,7 @@
       "neverWrite": false,
       "confidence": "C",
       "sources": ["M-EN", "owner-probe"],
-      "note": "XInput reports the battery as 'wired, full', so the level can't be read."
+      "note": "XInput reports the battery as 'wired, full', so the level can't be read. The dongle is one USB device that changes identity: 045E:028E (bus name 'Controller', xusb22.inf) while the pad is linked, 1A34:F517 'Receiver Update' when it is not. The app tells it from the cable by USB port (step-3 probe, 2026-12-15)."
     },
     {
       "id": "wired-xinput",
@@ -88,7 +88,7 @@
       "neverWrite": false,
       "confidence": "C",
       "sources": ["M-EN"],
-      "note": "Battery may be readable via the BLE battery service; to verify in step 3."
+      "note": "The app reads Windows' Bluetooth battery property (read-only) if Windows has one for the pad; not yet checked with this pad in BT mode."
     },
     {
       "id": "switch",
@@ -111,7 +111,7 @@
       "label": "Receiver update interface",
       "transport": "usb",
       "api": "vendor-hid",
-      "howToSelect": "Appears by itself when the pad is on the cable and the dongle is plugged in.",
+      "howToSelect": "Appears by itself whenever the dongle is plugged in but the pad is not linked to it (asleep, off, or on the cable).",
       "usb": { "vid": "1A34", "pid": "F517" },
       "hostName": "Receiver Update (vendor HID page 0xFF00, 64-byte reports)",
       "pairingLight": null,
@@ -132,7 +132,7 @@
     { "id": "b", "label": "B", "short": "B", "kind": "button", "group": "face", "side": "right", "position": "Upper right diamond, right", "xinput": { "type": "button", "button": "B" }, "nsLabel": "A", "confidence": "C", "sources": ["M-EN", "R-CUBIQ"] },
     { "id": "a", "label": "A", "short": "A", "kind": "button", "group": "face", "side": "right", "position": "Upper right diamond, bottom", "xinput": { "type": "button", "button": "A" }, "nsLabel": "B", "confidence": "C", "sources": ["M-EN", "R-CUBIQ"] },
     { "id": "view", "label": "View (−)", "short": "−", "kind": "button", "group": "face", "side": "center", "position": "Top row, left of Home", "xinput": { "type": "button", "button": "BACK" }, "nsLabel": "−", "confidence": "C", "sources": ["M-EN"] },
-    { "id": "home", "label": "Home", "short": "Home", "kind": "button", "group": "face", "side": "center", "position": "Top centre, inside the glowing mode/status ring", "xinput": { "type": "button", "button": "GUIDE" }, "nsLabel": "Home", "confidence": "L", "sources": ["M-EN"], "note": "GUIDE is only visible via the undocumented XInputGetStateEx; whether this pad reports it is unverified (step 3)." },
+    { "id": "home", "label": "Home", "short": "Home", "kind": "button", "group": "face", "side": "center", "position": "Top centre, inside the glowing mode/status ring", "xinput": { "type": "button", "button": "GUIDE" }, "nsLabel": "Home", "confidence": "C", "sources": ["M-EN", "owner-probe"], "note": "Reported as GUIDE (0x0400) through the undocumented XInputGetStateEx; seen on the dongle in the step-3 probe (2026-12-15). Plain XInputGetState hides it." },
     { "id": "menu", "label": "Menu (+)", "short": "+", "kind": "button", "group": "face", "side": "center", "position": "Top row, right of Home", "xinput": { "type": "button", "button": "START" }, "nsLabel": "+", "confidence": "C", "sources": ["M-EN"] },
     { "id": "screenshot", "label": "Screenshot", "short": "Shot", "kind": "button", "group": "face", "side": "center", "position": "Bottom row of 3 small keys, left (rounded-square icon)", "xinput": null, "nsLabel": "Capture", "confidence": "L", "sources": ["R-CUBIQ", "M-EN"], "note": "Controller-internal on PC." },
     { "id": "settings", "label": "Settings", "short": "Set", "kind": "button", "group": "face", "side": "center", "position": "Bottom row of 3 small keys, middle (gear icon)", "xinput": null, "confidence": "C", "sources": ["R-CUBIQ", "M-EN"], "note": "Controller-internal: turbo, RGB." },
@@ -199,6 +199,8 @@
     ]
   },
   "hardwareFacts": [
+    { "id": "home-opens-steam", "label": "Home on PC", "value": "Home is sent as the Xbox Guide button, so Steam (and Game Bar) react to it", "confidence": "C", "sources": ["owner-probe"], "note": "Seen 2026-12-15: pressing Home opened Steam. Walkthroughs that use Home should warn first, or suggest turning off Steam's Guide button shortcut." },
+    { "id": "xinput-rate-dongle", "label": "XInput update rate (dongle)", "value": "Packet number advances on every read (~233/s at a 4 ms poll), even with no input", "confidence": "C", "sources": ["owner-probe"], "note": "So packet changes do not mean the input changed; compare values instead." },
     { "id": "polling", "label": "Polling rate", "value": "1000 Hz wired and 2.4G; about 125 Hz over Bluetooth", "confidence": "C", "sources": ["AE-NS", "R-CUBIQ"], "note": "Bluetooth figure is L (review measurement)." },
     { "id": "sticks", "label": "Sticks / triggers", "value": "Hall effect", "confidence": "C", "sources": ["AE-NS", "R-CUBIQ"] },
     { "id": "gyro", "label": "Gyro", "value": "6-axis (NS mode)", "confidence": "C", "sources": ["AE-NS", "R-CUBIQ"] },

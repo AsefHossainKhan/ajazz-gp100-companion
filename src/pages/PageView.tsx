@@ -2,6 +2,7 @@ import type { Profile } from "../profiles";
 import type { Confidence, PositionGroup } from "../profiles/schema";
 import type { PageDef } from "./registry";
 import { AboutPage } from "./AboutPage";
+import { DeviceDebug } from "./DeviceDebug";
 
 interface Props {
   page: PageDef;
@@ -21,6 +22,7 @@ export function PageView({ page, profile }: Props) {
       ) : (
         <>
           <p className="placeholder">Coming in step {page.plannedStep}.</p>
+          {page.id === "tester" && <DeviceDebug profile={profile} />}
           {page.id === "tester" && <ControlList profile={profile} />}
           {page.categories.length > 0 && <WalkthroughList profile={profile} page={page} />}
         </>
