@@ -240,7 +240,7 @@ The ring is the manual's "mode indicator light" and also "follows changes in the
 ## 8. Open questions (owner to check by eye / by hand)
 
 1. **Bottom-row order on the owner's unit**: Screenshot · Settings (gear) · Macro, left to right? (Confirmed on a white review unit only.)
-2. **Mode-switch positions**: which slider position is NS / BT / 2.4G (printed order "NS/BT/⚲" seen from the back)? Owner (2026-12-16): three positions, dongle (also used for wired) · BT · NS; exact left/right order still to confirm.
+2. **Mode-switch positions**: which slider position is NS / BT / 2.4G (printed order "NS/BT/⚲" seen from the back)? **Answered 2026-12-16 (owner photo):** seen from the back, left→right = NS · BT · dongle (dongle is also the wired position). The knob sat at the right end, seen from the back, in dongle mode.
 3. ~~**−/+ wired switch**~~ Answered 2026-12-16: hold − and + together 3 s; cycles red → blue → white → red.
 4. **Macro save step**: after Macro + M1 (3 s) and the button presses, does pressing **M1** again save it (light flashes once)?
 5. **Single-button paddle**: does it mirror a hold or send a tap? (The app's tester can measure this.)
