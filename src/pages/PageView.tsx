@@ -2,7 +2,7 @@ import type { Profile } from "../profiles";
 import type { Confidence, PositionGroup } from "../profiles/schema";
 import type { PageDef } from "./registry";
 import { AboutPage } from "./AboutPage";
-import { DeviceDebug } from "./DeviceDebug";
+import { TesterPage } from "./Tester";
 
 interface Props {
   page: PageDef;
@@ -12,18 +12,18 @@ interface Props {
 /** Placeholder pages. Steps 4–6 replace these with the real tester and walkthrough player. */
 export function PageView({ page, profile }: Props) {
   return (
-    <article className="page">
+    <article className={`page${page.id === "tester" ? " page-wide" : ""}`}>
       <header className="page-head">
         <h1>{page.label}</h1>
         <p className="muted">{page.blurb}</p>
       </header>
       {page.id === "about" ? (
         <AboutPage profile={profile} />
+      ) : page.id === "tester" ? (
+        <TesterPage profile={profile} />
       ) : (
         <>
           <p className="placeholder">Coming in step {page.plannedStep}.</p>
-          {page.id === "tester" && <DeviceDebug profile={profile} />}
-          {page.id === "tester" && <ControlList profile={profile} />}
           {page.categories.length > 0 && <WalkthroughList profile={profile} page={page} />}
         </>
       )}
@@ -63,7 +63,7 @@ function WalkthroughList({ profile, page }: Props) {
 
 const groupLabels: Record<PositionGroup, string> = { face: "Front", top: "Top edge", underside: "Back" };
 
-function ControlList({ profile }: { profile: Profile }) {
+export function ControlList({ profile }: { profile: Profile }) {
   return (
     <section>
       <h2>Controls in this profile</h2>

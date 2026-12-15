@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { Profile } from "../profiles";
-import { ConfidenceBadge } from "./PageView";
+import { ConfidenceBadge, ControlList } from "./PageView";
 
 export function AboutPage({ profile }: { profile: Profile }) {
   const [version, setVersion] = useState<string>("");
@@ -31,6 +31,7 @@ export function AboutPage({ profile }: { profile: Profile }) {
           </tbody>
         </table>
       </section>
+      <ControlList profile={profile} />
       <section>
         <h2>About the app</h2>
         <p>GP100 Companion {version && <code>{version}</code>}</p>

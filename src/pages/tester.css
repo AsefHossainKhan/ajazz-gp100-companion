@@ -1,0 +1,87 @@
+.tester { display: grid; gap: 14px; }
+.tester .btn-ghost { width: auto; }
+
+.status-bar { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; }
+.status-item { display: inline-flex; gap: 6px; align-items: center; }
+.pill { font-weight: 600; font-size: .85rem; padding: 2px 10px; border-radius: 999px; }
+.pill-on { background: color-mix(in srgb, var(--conf-c) 18%, transparent); color: var(--conf-c); }
+.pill-off { background: var(--surface-2); color: var(--muted); }
+.status-bar .btn-ghost { margin-left: auto; }
+
+.empty-state {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+.empty-state h2 { margin: 0 0 4px; font-size: 1.05rem; }
+.empty-state p { margin: 0; }
+
+.tester-art { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; align-items: end; }
+.tester-art figure { margin: 0; }
+.tester-art figcaption { text-align: center; font-size: .8rem; color: var(--muted); }
+.tester-art.is-off .pad-art { opacity: .45; filter: grayscale(.4); }
+
+.paddle-note {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px 14px;
+}
+
+.tester-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 14px; }
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+}
+.panel h2 { margin: 0 0 8px; font-size: 1rem; }
+.panel h3 { margin: 14px 0 6px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; }
+.panel.raw { background: transparent; border-style: dashed; }
+
+.sticks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stick-view { margin: 0; text-align: center; }
+.stick-view svg { width: 100%; max-width: 190px; }
+.stick-view figcaption { display: grid; gap: 1px; }
+.sv-outer { fill: var(--surface-2); stroke: var(--border); stroke-width: 2; }
+.sv-dz { fill: color-mix(in srgb, var(--conf-c) 14%, transparent); stroke: var(--conf-c); stroke-dasharray: 3 3; }
+.sv-axis { stroke: var(--border); stroke-width: 1; }
+.sv-trail { fill: none; stroke: var(--focus); stroke-width: 2; stroke-linejoin: round; opacity: .55; }
+.sv-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.sv-dot.is-click { fill: var(--focus); }
+
+.trigger-row { display: grid; grid-template-columns: 2.2em 1fr 2.6em 4.5em; gap: 8px; align-items: center; margin: 6px 0; }
+.trigger-label { font-weight: 600; }
+.trigger-track { position: relative; height: 16px; background: var(--surface-2); border-radius: 8px; overflow: hidden; }
+.trigger-fill { height: 100%; background: var(--muted); }
+.trigger-fill.is-pressed { background: var(--accent); }
+.trigger-peak { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--focus); }
+.trigger-thr { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--text); opacity: .4; }
+.trigger-val { text-align: right; }
+
+.rumble-row { display: flex; gap: 8px; align-items: center; margin: 6px 0; }
+.rumble-row input[type="range"] { flex: 1; }
+.error { color: var(--danger-text); }
+
+.checklist {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 4px 12px;
+}
+.checklist li { display: flex; gap: 8px; align-items: flex-start; padding: 3px 6px; border-radius: var(--radius-sm); }
+.checklist li:hover { background: var(--surface-2); }
+.checklist .tick {
+  flex: none; width: 18px; height: 18px; border-radius: 50%;
+  border: 1.5px solid var(--border); display: grid; place-items: center;
+  font-size: 11px; font-weight: 700; margin-top: 1px;
+}
+.checklist li.is-done .tick { background: var(--conf-c); border-color: var(--conf-c); color: #fff; }
+.checklist li.is-done { color: var(--muted); }
+.checklist .hint { display: block; font-size: .75rem; color: var(--conf-g); }
+.all-done { color: var(--conf-c); font-weight: 600; }
+
+@media (max-width: 900px) {
+  .tester-art, .tester-grid { grid-template-columns: 1fr; }
+}

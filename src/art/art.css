@@ -1,0 +1,138 @@
+/* Controller art (ControllerArt.tsx). The pad itself is black in both themes;
+   only its edge, glow and highlight colours follow the app theme. */
+
+.pad-art {
+  --pad-body: #25272d;
+  --pad-edge: #0d0e11;
+  --pad-shell: rgba(255, 255, 255, 0.07);
+  --pad-shell-edge: rgba(255, 255, 255, 0.28);
+  --pad-btn: #d8dbe1;
+  --pad-btn-edge: #9aa0aa;
+  --pad-btn-text: #5d6470;
+  --pad-stick: #f4b41a;
+  --pad-stick-dish: #e09c0c;
+  --pad-well: #121317;
+  --pad-ring: rgba(255, 255, 255, 0.35);
+  --pad-press: var(--accent, #e0442f);
+  --pad-press-text: #fff;
+  --pad-hl: #1f8fff;
+  --pad-off: #3a3d45;
+  --pad-label: #8d93a0;
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+}
+@media (prefers-color-scheme: dark) {
+  .pad-art {
+    --pad-body: #202227;
+    --pad-edge: #545a68;
+    --pad-hl: #5cb4ff;
+  }
+}
+
+.pad-art .body { fill: var(--pad-body); stroke: var(--pad-edge); stroke-width: 2; }
+.pad-art .shell { fill: var(--pad-shell); stroke: var(--pad-shell-edge); stroke-width: 1.5; }
+.pad-art .back-plate { fill: rgba(255, 255, 255, 0.035); stroke: rgba(255, 255, 255, 0.08); }
+.pad-art .grip-dot { fill: rgba(255, 255, 255, 0.11); }
+.pad-art .grip { stroke: none; }
+.pad-art .screw circle { fill: #3b3e46; stroke: #6b707b; stroke-width: 1; }
+.pad-art .screw path { stroke: #1a1b1f; stroke-width: 1.2; }
+.pad-art .screw-hole { fill: #08090b; }
+.pad-art .pogo circle { fill: #d7b24a; }
+
+.pad-art .ctl-shape { transition: fill 60ms, stroke 120ms; }
+.pad-art .btn { fill: var(--pad-btn); stroke: var(--pad-btn-edge); stroke-width: 1; }
+.pad-art .trig { fill: #c9ccd3; stroke: var(--pad-btn-edge); }
+.pad-art .trig-fill { fill: var(--pad-press); opacity: 0.85; }
+.pad-art .bumper { fill: #b9bdc5; stroke: var(--pad-btn-edge); }
+.pad-art .ctl-text {
+  fill: var(--pad-btn-text);
+  font: 700 12px var(--font, system-ui);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+.pad-art .ctl-text.small { font-size: 11px; }
+.pad-art .icon { fill: none; stroke: var(--pad-btn-text); stroke-width: 1.3; pointer-events: none; }
+.pad-art .well { fill: var(--pad-well); }
+.pad-art .well-ring { fill: none; stroke: var(--pad-ring); stroke-width: 2; }
+.pad-art .stick-cap { fill: var(--pad-stick); stroke: #b77f00; stroke-width: 1; }
+.pad-art .stick-dish { fill: var(--pad-stick-dish); pointer-events: none; }
+.pad-art .dpad-dir { fill: transparent; pointer-events: none; }
+.pad-art .dpad-dir.is-on { fill: var(--pad-press); }
+.pad-art .dpad-cross { fill: none; stroke: #b3b8c1; stroke-width: 1.2; pointer-events: none; }
+.pad-art .dpad-arrow { fill: #a9aeb7; pointer-events: none; }
+.pad-art .home-btn { fill: #2b2e35; stroke: #555a65; }
+.pad-art .home-logo { fill: #c9ccd3; fill-rule: evenodd; pointer-events: none; }
+.pad-art .slot { fill: var(--pad-well); stroke: #4a4e58; }
+.pad-art .knob { fill: #e3e5ea; }
+.pad-art .knob.unknown { fill: none; stroke: #e3e5ea; stroke-dasharray: 2 2; }
+.pad-art .hole { fill: #050506; stroke: #4a4e58; }
+.pad-art .paddle { fill: #cfd2d8; }
+.pad-art .back-label {
+  fill: var(--pad-label);
+  font: 600 9px var(--font, system-ui);
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+.pad-art .back-label.tiny { font-size: 6px; }
+
+/* ---- control states ---- */
+.pad-art .ctl { transition: opacity 0.2s; }
+.pad-art.is-clickable .ctl { cursor: pointer; }
+.pad-art .is-pressed .ctl-shape { fill: var(--pad-press); }
+.pad-art .is-pressed .ctl-text { fill: var(--pad-press-text); }
+.pad-art .is-pressed .icon { stroke: var(--pad-press-text); }
+.pad-art .is-pressed .home-btn { fill: var(--pad-press); }
+.pad-art .is-hl .ctl-shape,
+.pad-art .is-pulse .ctl-shape { stroke: var(--pad-hl); stroke-width: 3; }
+.pad-art .is-hl { filter: drop-shadow(0 0 4px var(--pad-hl)); }
+.pad-art .is-pulse { animation: pad-pulse 1.1s ease-in-out infinite; }
+.pad-art.dim .ctl:not(.is-hl):not(.is-pulse):not(.is-pressed) { opacity: 0.3; }
+.pad-art .strip-hit { fill: none; stroke: transparent; stroke-width: 12; }
+.pad-art .is-hl .strip-hit,
+.pad-art .is-pulse .strip-hit { stroke: var(--pad-hl); stroke-opacity: 0.35; }
+
+@keyframes pad-pulse {
+  0%, 100% { filter: drop-shadow(0 0 2px var(--pad-hl)); }
+  50% { filter: drop-shadow(0 0 9px var(--pad-hl)) drop-shadow(0 0 3px var(--pad-hl)); }
+}
+
+/* ---- lights ---- */
+.pad-art .lit path { fill: none; stroke-linecap: round; }
+.pad-art .lit-off { stroke: var(--pad-off); }
+.pad-art .strip-idle { stroke: #b45cff; opacity: 0.45; }
+.pad-art .lit-on path { stroke: currentColor; }
+.pad-art .lit-on { filter: drop-shadow(0 0 4px currentColor); }
+
+.pad-art .col-rainbow { animation: pad-rainbow 3s linear infinite; }
+.pad-art .col-alt { animation: pad-alt 0.8s steps(1) infinite; }
+.pad-art .col-flow { animation: pad-flow 1.6s ease-in-out infinite alternate; }
+.pad-art .pat-flash path { animation: pad-blink 1s steps(1) infinite; }
+.pad-art .pat-fast-flash path { animation: pad-blink 0.3s steps(1) infinite; }
+.pad-art .pat-slow-flash path { animation: pad-blink 2s steps(1) infinite; }
+.pad-art .pat-flash-once path { animation: pad-once 2.4s steps(1) infinite; }
+.pad-art .pat-breathing path { animation: pad-breathe 2.6s ease-in-out infinite; }
+.pad-art .pat-all-flash-then-off path { animation: pad-thrice 3.2s steps(1) infinite; }
+
+@keyframes pad-blink { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes pad-once { 0% { opacity: 1; } 10% { opacity: 0; } 20% { opacity: 1; } }
+@keyframes pad-thrice {
+  0% { opacity: 1; } 10% { opacity: 0; } 20% { opacity: 1; } 30% { opacity: 0; }
+  40% { opacity: 1; } 50% { opacity: 0; }
+}
+@keyframes pad-breathe { 0%, 100% { opacity: 0.12; } 50% { opacity: 1; } }
+@keyframes pad-alt { 0% { color: var(--c1); } 50% { color: var(--c2); } }
+@keyframes pad-flow { from { color: var(--c1); } to { color: var(--c2); } }
+@keyframes pad-rainbow {
+  0% { color: #ff3b2f; } 17% { color: #ffd21f; } 33% { color: #2fd36b; }
+  50% { color: #22d3ee; } 67% { color: #3b82ff; } 83% { color: #d946ef; } 100% { color: #ff3b2f; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pad-art .is-pulse { animation-duration: 2.5s; }
+}
+
+.pad-art-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: start; }
