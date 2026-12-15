@@ -38,7 +38,7 @@ There are two files; pick one:
 
 | File | What |
 |---|---|
-| `GP100 Companion_<version>_x64-setup.exe` | **Installer.** Installs for your user only (no admin), adds a Start menu entry and an uninstaller. |
+| `GP100-Companion-<version>-setup.exe` | **Installer.** Installs for your user only (no admin), adds a Start menu entry and an uninstaller. |
 | `GP100-Companion-<version>-portable.exe` | **Portable.** One exe, nothing installed. Put it anywhere and run it. |
 
 `SHA256SUMS.txt` lists the checksums if you want to check the download
