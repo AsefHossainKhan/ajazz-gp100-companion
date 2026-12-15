@@ -48,7 +48,7 @@ fn main() {
                 seen.insert(b);
             }
             if g.wButtons.0 != last_btn {
-                println!("buttons {:04X} {:?}", g.wButtons.0, model::pressed_buttons(g.wButtons.0));
+                println!("{:>7} ms buttons {:04X} {:?}", start.elapsed().as_millis(), g.wButtons.0, model::pressed_buttons(g.wButtons.0));
                 last_btn = g.wButtons.0;
             }
             lmax = lmax.max((g.sThumbLX as i32).abs()).max((g.sThumbLY as i32).abs());

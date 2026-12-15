@@ -57,7 +57,18 @@ export interface PadState {
   pollHz: number;
   packetHz: number;
   timestampMs: number;
+  /**
+   * Press counts since the app started, counted at the poll rate (~250 Hz), so a
+   * tap shorter than one UI frame still shows. Keys: XInput button names, plus
+   * "LT"/"RT" for the triggers.
+   */
+  pressCounts: Partial<Record<PressKey, number>>;
+  /** How long (ms) the last finished press of each input lasted. */
+  lastHoldMs: Partial<Record<PressKey, number>>;
 }
+
+/** What `pressCounts` / `lastHoldMs` are keyed by. */
+export type PressKey = XInputButton | "LT" | "RT";
 
 export interface DetectedDevice {
   /** Matches a `connectionModes[].id` in the profile, or null for an unknown gamepad. */
@@ -123,6 +134,8 @@ export const emptyPadState: PadState = {
   pollHz: 0,
   packetHz: 0,
   timestampMs: 0,
+  pressCounts: {},
+  lastHoldMs: {},
 };
 
 /** No device, nothing sent anywhere (browser preview, tests). */

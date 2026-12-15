@@ -98,6 +98,8 @@ export const ConnectionMode = z.object({
   batteryReadable: z.enum(["yes", "no", "unknown"]),
   /** True for interfaces the app must never send anything to. */
   neverWrite: z.boolean().default(false),
+  /** Where the back mode switch sits for this mode (for the art); null = doesn't matter. */
+  switchPosition: z.enum(["ns", "bt", "dongle"]).nullable().default(null),
   confidence: Confidence,
   sources: Sources,
   note: z.string().optional(),
@@ -151,6 +153,8 @@ export const Control = z.object({
   /** Plain-words position, from the spec. */
   position: z.string().min(1),
   xinput: XInputMapping.nullable(),
+  /** How guides say it in a sentence, e.g. "R3 (press the right stick in)". Defaults to `short`/`label`. */
+  say: z.string().optional(),
   /** Label in Switch (NS) mode, if different. */
   nsLabel: z.string().optional(),
   /** Only for paddles. */
@@ -175,6 +179,71 @@ export const StepAction = z.enum([
 ]);
 export type StepAction = z.infer<typeof StepAction>;
 
+/** A control id, a `{variable}` token, or "any" (any input the PC can see). */
+const ControlRef = z.string().min(1);
+
+/**
+ * A live check on a step: the player waits on the controller (via XInput)
+ * and ticks the step green, or times out with a hint.
+ */
+export const Verify = z.discriminatedUnion("type", [
+  /** Wait for this input to be pressed. */
+  z.object({
+    type: z.literal("press"),
+    control: ControlRef,
+    timeoutMs: z.number().int().positive().default(20000),
+    /** false = a nice-to-have tick that never blocks auto-advance. */
+    required: z.boolean().default(true),
+    hint: z.string().optional(),
+    question: Id.optional(),
+  }),
+  /** Ask the user to hold something ~holdMs, and measure whether `control` stayed down (hold), blipped (tap) or repeated. */
+  z.object({
+    type: z.literal("hold"),
+    control: ControlRef,
+    holdMs: z.number().int().positive().default(2000),
+    timeoutMs: z.number().int().positive().default(20000),
+    hint: z.string().optional(),
+    question: Id.optional(),
+  }),
+  /** Count presses per second while the user holds `control` (rapid fire). */
+  z.object({
+    type: z.literal("repeat"),
+    control: ControlRef,
+    windowMs: z.number().int().positive().default(2000),
+    /** repeat = pass when it fires repeatedly; single = pass when it doesn't. */
+    expect: z.enum(["repeat", "single"]).default("repeat"),
+    timeoutMs: z.number().int().positive().default(20000),
+    hint: z.string().optional(),
+    question: Id.optional(),
+  }),
+  /** Pass when nothing at all arrives for windowMs while the user presses something (e.g. a cleared paddle). */
+  z.object({
+    type: z.literal("quiet"),
+    windowMs: z.number().int().positive().default(5000),
+    hint: z.string().optional(),
+  }),
+  /** Wait for the pad to connect or disconnect (wake, sleep, pairing). */
+  z.object({
+    type: z.literal("connection"),
+    state: z.enum(["connected", "disconnected"]),
+    timeoutMs: z.number().int().positive().default(30000),
+    hint: z.string().optional(),
+    question: Id.optional(),
+  }),
+  /** Wait for the app to detect this connection mode. */
+  z.object({
+    type: z.literal("mode"),
+    mode: Id,
+    timeoutMs: z.number().int().positive().default(30000),
+    hint: z.string().optional(),
+    question: Id.optional(),
+  }),
+  /** A PC rumble test button, to feel the controller's vibration level. Never blocks. */
+  z.object({ type: z.literal("rumble"), hint: z.string().optional() }),
+]);
+export type Verify = z.infer<typeof Verify>;
+
 export const WalkthroughStep = z.object({
   /** What the user does / sees. May contain `{variable}` tokens. */
   text: z.string().min(1),
@@ -188,6 +257,14 @@ export const WalkthroughStep = z.object({
   /** How long the player shows this step (and how long to hold, for `hold`). */
   durationMs: z.number().int().positive(),
   confidence: Confidence.optional(),
+  /** Shown as a heads-up on this step (e.g. "Home also opens Steam"). */
+  warning: z.string().optional(),
+  /** Live check for this step. */
+  verify: Verify.optional(),
+  /** Show the back mode switch in this position. */
+  switchTo: z.enum(["ns", "bt", "dongle"]).optional(),
+  /** Force a view; by default the player picks the view that holds the highlighted controls. */
+  view: z.enum(["front", "back", "both"]).optional(),
 });
 export type WalkthroughStep = z.infer<typeof WalkthroughStep>;
 
@@ -215,6 +292,8 @@ export const Walkthrough = z.object({
   warning: z.string().optional(),
   /** Spec §8 open question this depends on, in plain words. */
   openQuestion: z.string().optional(),
+  /** "This didn't work?" — things to try, in order. */
+  troubleshoot: z.array(z.string().min(1)).default([]),
   confidence: Confidence,
   sources: Sources,
 });
@@ -264,7 +343,19 @@ export const Profile = z.object({
   dangerousCombos: z
     .array(z.object({ id: Id, label: z.string(), input: z.string(), why: z.string(), confidence: Confidence }))
     .default([]),
-  openQuestions: z.array(z.string()).default([]),
+  /** Spec §8 open questions; `answer` is filled once the owner has checked. */
+  openQuestions: z
+    .array(
+      z.object({
+        id: Id,
+        text: z.string().min(1),
+        /** Quick answers the app offers as buttons. */
+        choices: z.array(z.string().min(1)).default([]),
+        answer: z.string().optional(),
+        answeredOn: z.string().optional(),
+      }),
+    )
+    .default([]),
   sources: z.record(z.string(), z.string()).default({}),
 });
 export type Profile = z.infer<typeof Profile>;
@@ -299,7 +390,11 @@ export function validateProfile(data: unknown): ValidationResult {
   dupes(p.lightCodes.map((l) => l.id), "light code");
   dupes(p.walkthroughs.map((w) => w.id), "walkthrough");
 
+  dupes(p.openQuestions.map((q) => q.id), "open question");
+
   const controlIds = new Set(p.controls.map((c) => c.id));
+  const questionIds = new Set(p.openQuestions.map((q) => q.id));
+  const modeIds = new Set(p.connectionModes.map((m) => m.id));
   const lightIds = new Set(p.lightCodes.map((l) => l.id));
 
   for (const c of p.controls) {
@@ -335,6 +430,16 @@ export function validateProfile(data: unknown): ValidationResult {
         if (!(m[1] in vars)) errors.push(`walkthrough "${w.id}" step ${i + 1}: text uses unknown variable "{${m[1]}}"`);
       }
       checkLight(`walkthrough "${w.id}" step ${i + 1}`, s.light);
+      const v = s.verify;
+      if (v) {
+        const where = `walkthrough "${w.id}" step ${i + 1} verify`;
+        if ("control" in v && v.control !== "any") {
+          const token = /^\{(\w+)\}$/.exec(v.control);
+          if (token ? !(token[1] in vars) : !controlIds.has(v.control)) errors.push(`${where}: unknown control "${v.control}"`);
+        }
+        if ("question" in v && v.question && !questionIds.has(v.question)) errors.push(`${where}: unknown question "${v.question}"`);
+        if (v.type === "mode" && !modeIds.has(v.mode)) errors.push(`${where}: unknown mode "${v.mode}"`);
+      }
       if (s.action === "tilt" && !s.direction) errors.push(`walkthrough "${w.id}" step ${i + 1}: tilt needs a direction`);
     });
   }

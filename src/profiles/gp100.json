@@ -24,6 +24,6 @@
   "hardwareFacts": [],
   "walkthroughs": [],
   "dangerousCombos": [],
-  "openQuestions": ["Stub: filled in PLAN step 7 from docs/controller-spec-gp100.md."],
+  "openQuestions": [{ "id": "stub", "text": "Stub: filled in PLAN step 7 from docs/controller-spec-gp100.md." }],
   "sources": {}
 }

@@ -2,6 +2,8 @@
 //! math, connection-mode classification and battery interpretation.
 //! Everything here is unit-tested and never touches hardware.
 
+use std::collections::BTreeMap;
+
 use serde::Serialize;
 
 // ---------- XInput button bits ----------
@@ -146,6 +148,12 @@ pub struct PadState {
     pub packet_hz: f32,
     /// Milliseconds since the Unix epoch.
     pub timestamp_ms: u64,
+    /// Press counts since the app started, counted at the poll rate (~250 Hz) so
+    /// taps shorter than one UI frame still show up. Keys: XInput button names,
+    /// plus "LT"/"RT" for the triggers (above XInput's threshold).
+    pub press_counts: BTreeMap<&'static str, u32>,
+    /// How long (ms) the last finished press of each input lasted.
+    pub last_hold_ms: BTreeMap<&'static str, u32>,
 }
 
 impl PadState {
@@ -160,6 +168,53 @@ impl PadState {
             right_trigger: Trigger::new(rt),
             ..Default::default()
         }
+    }
+}
+
+// ---------- press tracking ----------
+
+/// Counts presses and measures how long each lasted, at the poll rate.
+#[derive(Clone, Debug, Default)]
+pub struct PressTracker {
+    counts: BTreeMap<&'static str, u32>,
+    down_since: BTreeMap<&'static str, u64>,
+    last_hold: BTreeMap<&'static str, u32>,
+}
+
+impl PressTracker {
+    /// Names that are down in a snapshot: buttons, plus "LT"/"RT" past the threshold.
+    pub fn down_names(s: &PadState) -> Vec<&'static str> {
+        let mut v = s.pressed.clone();
+        if s.left_trigger.pressed {
+            v.push("LT");
+        }
+        if s.right_trigger.pressed {
+            v.push("RT");
+        }
+        v
+    }
+
+    /// Feed what is down now (empty when the pad is gone: open presses end).
+    pub fn update(&mut self, down: &[&'static str], now_ms: u64) {
+        for &name in down {
+            if !self.down_since.contains_key(name) {
+                self.down_since.insert(name, now_ms);
+                *self.counts.entry(name).or_insert(0) += 1;
+            }
+        }
+        let released: Vec<&'static str> =
+            self.down_since.keys().copied().filter(|k| !down.contains(k)).collect();
+        for name in released {
+            if let Some(t0) = self.down_since.remove(name) {
+                self.last_hold.insert(name, now_ms.saturating_sub(t0).min(u32::MAX as u64) as u32);
+            }
+        }
+    }
+
+    /// Copies the counters into a snapshot.
+    pub fn fill(&self, s: &mut PadState) {
+        s.press_counts = self.counts.clone();
+        s.last_hold_ms = self.last_hold.clone();
     }
 }
 
@@ -490,6 +545,30 @@ pub fn clamp_rumble(left: f64, right: f64, duration_ms: f64) -> (u16, u16, u32) 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn press_tracker_counts_taps_and_measures_holds() {
+        let mut t = PressTracker::default();
+        t.update(&["A"], 0);
+        t.update(&["A"], 4);
+        t.update(&[], 8); // 8 ms tap
+        t.update(&["A", "RIGHT_THUMB"], 100);
+        t.update(&["RIGHT_THUMB"], 104);
+        t.update(&["RIGHT_THUMB"], 2100);
+        t.update(&[], 2104);
+        let mut s = PadState::default();
+        t.fill(&mut s);
+        assert_eq!(s.press_counts.get("A"), Some(&2));
+        assert_eq!(s.press_counts.get("RIGHT_THUMB"), Some(&1));
+        assert_eq!(s.last_hold_ms.get("A"), Some(&4));
+        assert_eq!(s.last_hold_ms.get("RIGHT_THUMB"), Some(&2004));
+    }
+
+    #[test]
+    fn press_tracker_names_triggers() {
+        let s = PadState::from_raw(0x1000, 200, 0, 0, 0, 0, 0);
+        assert_eq!(PressTracker::down_names(&s), vec!["A", "LT"]);
+    }
 
     fn close(a: f32, b: f32) -> bool {
         (a - b).abs() < 1e-4

@@ -2,7 +2,7 @@ import type { WalkthroughCategory } from "../profiles/schema";
 
 export type PageId =
   | "tester" | "paddles" | "lighting" | "vibration" | "turbo"
-  | "modes" | "calibration" | "setup" | "about";
+  | "modes" | "calibration" | "power" | "setup" | "about";
 
 export interface PageDef {
   id: PageId;
@@ -21,8 +21,9 @@ export const pages: PageDef[] = [
   { id: "lighting", label: "Lighting", blurb: "RGB effect, colour and brightness.", categories: ["lighting"], plannedStep: 5 },
   { id: "vibration", label: "Vibration", blurb: "Set rumble strength on the controller.", categories: ["vibration"], plannedStep: 5 },
   { id: "turbo", label: "Turbo", blurb: "Rapid fire per button, and its speed.", categories: ["turbo"], plannedStep: 5 },
-  { id: "modes", label: "Modes & Pairing", blurb: "Dongle, Bluetooth, Switch and wired modes.", categories: ["modes", "power"], plannedStep: 5 },
-  { id: "calibration", label: "Calibration & Lock", blurb: "Calibrate sticks and triggers, lock, reset.", categories: ["calibration", "lock"], plannedStep: 5 },
+  { id: "modes", label: "Modes & Pairing", blurb: "Dongle, Bluetooth, Switch and wired modes.", categories: ["modes"], plannedStep: 5 },
+  { id: "calibration", label: "Calibration & Lock", blurb: "Calibrate sticks, triggers and motion; lock it for travel.", categories: ["calibration", "lock"], plannedStep: 5 },
+  { id: "power", label: "Sleep & Reset", blurb: "Turn it off, wake it up, or reset it.", categories: ["power"], plannedStep: 5 },
   { id: "setup", label: "My Setup", blurb: "A local record of what you set on the controller.", categories: [], plannedStep: 5 },
   { id: "about", label: "About", blurb: "Controller facts and app info.", categories: [], plannedStep: 6 },
 ];

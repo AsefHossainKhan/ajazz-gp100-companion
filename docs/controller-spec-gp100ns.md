@@ -128,7 +128,7 @@ Polling rate: 1000 Hz wired and 2.4G (**C** [AE-NS], [R-CUBIQ]); about 125 Hz ov
 | **RGB brightness** | Hold **Settings** + **left stick left / right** | Left = dimmer, right = brighter; 4 levels 25/50/75/100 % | C | [M-EN] "Tilt left to decrease … right to increase", [R-CUBIQ] |
 | RGB colour (single-colour modes) | Press **L3 / R3** while in mode 2 or 4 | Steps to the next colour. Unclear whether that's L3 alone, R3 alone, or both together (GP100: press L3+R3 together) | C (L3/R3 used), G (exact press) | [M-EN], [M-GP100] |
 | RGB off / on | Not in the NS manual. The review says lights *can* be switched off. GP100 uses *M + R3 held 5 s*, so on NS probably **Settings + R3 held 5 s** | G | [R-CUBIQ], [M-GP100] |
-| **Macro / paddle record** | See §3.1 | Up to **16** inputs per paddle | C | [M-EN] "Stores up to 16 keys", [M-CN] "最多录入16个键" |
+| **Macro / paddle record** | See §3.1 | Up to **16** inputs per paddle. Feedback is a **short rumble**, not a light | C | [M-EN] "Stores up to 16 keys", [M-CN] "最多录入16个键", owner check 2026-12-16 |
 | **Macro clear** | Repeat the record step (enter record mode, save without inputs) | Paddle then sends nothing | C ("repeat operation to clear"), L (exact clear step) | [M-CN] "重复操作可清除", [M-GP100] |
 | **Sleep (manual)** | Hold **Home 3 s** while on | Also: auto sleep after **≈5 min** idle. GP100 manual says 5 s | L (3 s from the NS table, GP100 differs) | [M-EN] table "Home Press 3s", [M-GP100] |
 | **Stick + trigger calibration** | In **sleep** (off): hold **L3 + RB** | See §3.2 | L (combo icons: L-stick + "RB" bumper), L (procedure, from GP100 "L3 + R1") | [M-EN]/[M-CN] table icons, [M-GP100] |
@@ -141,16 +141,16 @@ Polling rate: 1000 Hz wired and 2.4G (**C** [AE-NS], [R-CUBIQ]); about 125 Hz ov
 The NS table row reads *"(Macro icon) + M1/M2/M3/M4 Press 3s: Stores up to 16 keys; repeat operation to clear memory"* (**C** [M-EN], [M-CN]). The full step-by-step text exists only in the plain-GP100 manual, which uses the same firmware family (its "M" key = NS Macro key). Merged:
 
 1. Connect the controller first (NS, BT, receiver or wired). **L** [M-GP100]
-2. **Hold Macro + the paddle (e.g. M1) for 3 s.** That grip's RGB light **slowly flashes white**: record mode. **C** (combo, 3 s) [M-EN]; **L** (white slow flash) [M-GP100]
-3. **Press the button(s)** to record, in order (up to 16). Recordable: D-pad, A/B/X/Y, LB/RB, LT/RT, −/+, and any stick direction. **L** [M-GP100]
-4. **Save: press the same paddle (M1) again.** The light flashes once to confirm. **L** [M-GP100]. The paddle, not the Macro key.
+2. **Hold Macro + the paddle (e.g. M1) for 3 s.** The controller gives a **short rumble**: record mode. The lights do **not** change (the GP100's "white slow flash" does not happen on the NS). **C** (owner check 2026-12-16)
+3. **Press the button(s)** to record, in order (up to 16). Recordable: D-pad, A/B/X/Y, LB/RB, LT/RT, −/+, any stick direction (**L** [M-GP100]), and the stick clicks **L3/R3** (**C**, owner check 2026-12-16).
+4. **Save: press the same paddle (M1) again.** A second **short rumble** confirms it. **C** (owner check 2026-12-16). The paddle, not the Macro key.
 5. Clear: do steps 2 and 4 with no buttons in between. **L** [M-GP100], [M-CN]
 6. Paddle settings survive power-off. A **reset** (reset hole) wipes all paddle assignments. **L** [M-GP100]
 
 **Tap vs hold** (important for the app's live check):
 
 - **Several buttons recorded**: the paddle plays them back **with the original timing between presses** ("the macro will execute based on the time intervals between the input keys"). So it's a timed playback, not a hold mirror. **L** [M-GP100]
-- **One button recorded**: the GP100 calls it a "mapping" ("A is now mapped to M1"), which suggests the paddle **mirrors the hold** like a real button. Not stated anywhere. **G**. The app's tester should measure it: hold the paddle 2 s and see whether the mapped button stays down for 2 s.
+- **One button recorded**: the paddle **mirrors the hold** like the real button: the mapped button goes down when the paddle does and up when it's released. **C**. Measured 2026-12-16 on the 2.4G dongle with M1 → R3 and M2 → L3 (app live check + `probe` log at 230 Hz): paddle holds gave 1.3–2.0 s presses, quick taps 140–250 ms.
 
 ### 3.2 Calibration procedure
 
@@ -196,7 +196,7 @@ Adjustable only while **connected**. Not while charging on the dock. **C** [M-EN
 | Charging | **Flashes red**; **turns off when full** | C | [M-EN] |
 | Low battery | **Rapid red flashing** | C | [M-EN]; threshold < 3.5 V **L** [M-GP100] |
 | Calibration | Red/green alternate, then blue (gyro) | L | [M-GP100] |
-| Macro record | Grip RGB slow white flash; one flash on save | L | [M-GP100] |
+| Macro record | **No light change.** A short rumble on entering record mode and another on save | C | owner check 2026-12-16 (the GP100's white flash does not apply) |
 | Waking / reconnecting | GP100: white + green "flowing" flash | G | [M-GP100] |
 | On the dock | Dock light strip lights while charging; listing says pad and dock RGB "breathe" while charging and go off when full | L | [R-CUBIQ], [AE-NS] |
 
@@ -242,11 +242,14 @@ The ring is the manual's "mode indicator light" and also "follows changes in the
 1. **Bottom-row order on the owner's unit**: Screenshot · Settings (gear) · Macro, left to right? (Confirmed on a white review unit only.)
 2. **Mode-switch positions**: which slider position is NS / BT / 2.4G (printed order "NS/BT/⚲" seen from the back)? **Answered 2026-12-16 (owner photo):** seen from the back, left→right = NS · BT · dongle (dongle is also the wired position). The knob sat at the right end, seen from the back, in dongle mode.
 3. ~~**−/+ wired switch**~~ Answered 2026-12-16: hold − and + together 3 s; cycles red → blue → white → red.
-4. **Macro save step**: after Macro + M1 (3 s) and the button presses, does pressing **M1** again save it (light flashes once)?
-5. **Single-button paddle**: does it mirror a hold or send a tap? (The app's tester can measure this.)
+4. ~~**Macro save step**~~ Answered 2026-12-16: yes, pressing the same paddle again saves it. Feedback is a short rumble on start and on save; no light change.
+5. ~~**Single-button paddle**~~ Answered 2026-12-16: it mirrors the hold (measured: 1.3–2.0 s holds, 140–250 ms taps). Stick clicks L3/R3 can be recorded (M1 → R3, M2 → L3 work).
 6. **RGB colour switching**: L3 alone, R3 alone, or both? And how do you turn RGB off?
 7. **Calibration/lock**: is the calibration combo really L3 + RB from sleep, and lock L3 + R3 + Home 3 s?
 8. Sleep by hand: Home 3 s or 5 s? Rapid-fire repeat-cycle (manual/auto/off)?
+9. Vibration direction: is Macro + left stick **up** = stronger?
+
+The app (step 5) asks these on the guide pages and keeps the owner's answers in My Setup → "What you found out"; answers confirmed there get copied back here and into `profiles/gp100ns.json` (`openQuestions[].answer`).
 
 ---
 

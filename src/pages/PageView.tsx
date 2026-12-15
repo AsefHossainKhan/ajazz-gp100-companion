@@ -3,16 +3,20 @@ import type { Confidence, PositionGroup } from "../profiles/schema";
 import type { PageDef } from "./registry";
 import { AboutPage } from "./AboutPage";
 import { TesterPage } from "./Tester";
+import { useController } from "../device";
+import { PaddlesPage } from "./PaddlesPage";
+import { CalibrationPage, LightingPage, ModesPage, PowerPage, TurboPage, VibrationPage } from "./GuidePages";
+import { SetupPage } from "./SetupPage";
 
 interface Props {
   page: PageDef;
   profile: Profile;
 }
 
-/** Placeholder pages. Steps 4–6 replace these with the real tester and walkthrough player. */
 export function PageView({ page, profile }: Props) {
+  const wide = !["about", "setup"].includes(page.id);
   return (
-    <article className={`page${page.id === "tester" ? " page-wide" : ""}`}>
+    <article className={`page${wide ? " page-wide" : ""}`}>
       <header className="page-head">
         <h1>{page.label}</h1>
         <p className="muted">{page.blurb}</p>
@@ -21,14 +25,37 @@ export function PageView({ page, profile }: Props) {
         <AboutPage profile={profile} />
       ) : page.id === "tester" ? (
         <TesterPage profile={profile} />
+      ) : page.id === "setup" ? (
+        <SetupPage profile={profile} />
       ) : (
-        <>
-          <p className="placeholder">Coming in step {page.plannedStep}.</p>
-          {page.categories.length > 0 && <WalkthroughList profile={profile} page={page} />}
-        </>
+        <GuidePage key={page.id} page={page} profile={profile} />
       )}
     </article>
   );
+}
+
+/** One controller subscription per guide page, shared by its player and panels. */
+function GuidePage({ page, profile }: Props) {
+  const controller = useController();
+  const p = { profile, controller };
+  switch (page.id) {
+    case "paddles":
+      return <PaddlesPage {...p} />;
+    case "lighting":
+      return <LightingPage {...p} />;
+    case "vibration":
+      return <VibrationPage {...p} />;
+    case "turbo":
+      return <TurboPage {...p} />;
+    case "modes":
+      return <ModesPage {...p} />;
+    case "calibration":
+      return <CalibrationPage {...p} />;
+    case "power":
+      return <PowerPage {...p} />;
+    default:
+      return page.categories.length > 0 ? <WalkthroughList profile={profile} page={page} /> : null;
+  }
 }
 
 export function ConfidenceBadge({ c }: { c: Confidence }) {

@@ -72,6 +72,7 @@ mod imp {
         let mut rate_window = Instant::now();
         let (mut poll_hz, mut packet_hz) = (0f32, 0f32);
         let mut prev_connected = None;
+        let mut presses = model::PressTracker::default();
 
         loop {
             let tick = Instant::now();
@@ -136,6 +137,8 @@ mod imp {
             snap.poll_hz = poll_hz;
             snap.packet_hz = packet_hz;
             snap.timestamp_ms = now_ms();
+            presses.update(&model::PressTracker::down_names(&snap), snap.timestamp_ms);
+            presses.fill(&mut snap);
 
             let changed = prev_connected != Some(snap.connected);
             prev_connected = Some(snap.connected);

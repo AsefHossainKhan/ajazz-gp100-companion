@@ -39,7 +39,7 @@ export function Shell({ profile, onChangeController }: Props) {
           </button>
         </div>
       </nav>
-      <main className="content">
+      <main className="content" key={page.id}>
         <PageView page={page} profile={profile} />
       </main>
     </div>
