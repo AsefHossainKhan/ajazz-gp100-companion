@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GP100 NS – Map M1/M2 to stick clicks</title>
+<style>
+  :root {
+    --bg: #f6f5f2; --card: #ffffff; --ink: #1d1d1f; --muted: #6b6b70; --line: #d9d7d2;
+    --body: #e9e7e2; --hi: #e8590c; --hi-soft: #ffe8d9; --rec: #9aa0a6; --ok: #2b8a3e;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #161618; --card: #202023; --ink: #ececee; --muted: #9a9aa2; --line: #38383d;
+            --body: #2c2c30; --hi: #ff8a3d; --hi-soft: #4a2a17; --rec: #d0d4d8; --ok: #51cf66; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 920px; margin: 0 auto; padding: 28px 20px 40px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .sub { color: var(--muted); margin: 0 0 20px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  .map { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 16px; }
+  .chip { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px;
+          border: 1px solid var(--line); background: var(--card); font-weight: 600; }
+  .chip .arrow { color: var(--muted); font-weight: 400; }
+  .tag { display: inline-block; min-width: 34px; text-align: center; padding: 2px 8px; border-radius: 6px;
+         background: var(--hi-soft); color: var(--hi); font-weight: 700; }
+  .stage { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 760px) { .stage { grid-template-columns: 1fr; } }
+  .views { display: grid; gap: 10px; }
+  .viewlabel { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 0 0 4px; }
+  svg { width: 100%; height: auto; display: block; }
+  .shell { fill: var(--body); stroke: var(--line); stroke-width: 2; }
+  .part { fill: var(--card); stroke: var(--muted); stroke-width: 1.6; transition: fill .2s, stroke .2s; }
+  .lbl { fill: var(--muted); font-size: 11px; font-family: inherit; }
+  .lbl.strong { fill: var(--ink); font-weight: 600; }
+  .on .part, .part.on { fill: var(--hi-soft); stroke: var(--hi); stroke-width: 2.6; }
+  .on .lbl, .lbl.on { fill: var(--hi); font-weight: 700; }
+  .press { animation: press .7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  @keyframes press { 50% { transform: scale(.86); } }
+  #homeLight { fill: none; stroke: var(--line); stroke-width: 4; }
+  #homeLight.flash { stroke: var(--rec); animation: flash .8s steps(2, jump-none) infinite; }
+  #homeLight.solid { stroke: var(--ok); }
+  @keyframes flash { 0% { opacity: 1; } 100% { opacity: .1; } }
+  .steps { display: flex; flex-direction: column; gap: 12px; }
+  .stepno { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+  .steptitle { font-size: 20px; font-weight: 700; margin: 2px 0 6px; }
+  .stepbody { color: var(--muted); min-height: 66px; }
+  .bar { height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+  .bar > div { height: 100%; width: 0; background: var(--hi); }
+  .controls { display: flex; gap: 8px; align-items: center; }
+  button { font: inherit; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+           border-radius: 9px; padding: 8px 14px; cursor: pointer; }
+  button:hover { border-color: var(--hi); }
+  button.primary { background: var(--hi); border-color: var(--hi); color: #fff; font-weight: 600; min-width: 92px; }
+  .dots { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dot { width: 22px; height: 22px; padding: 0; border-radius: 50%; font-size: 11px; color: var(--muted); }
+  .dot.cur { background: var(--hi); border-color: var(--hi); color: #fff; }
+  .dot.done { border-color: var(--hi); color: var(--hi); }
+  .notes { margin-top: 16px; }
+  .notes h2 { font-size: 15px; margin: 0 0 6px; }
+  .notes ul { margin: 0; padding-left: 18px; color: var(--muted); }
+  .notes li { margin: 3px 0; }
+  kbd { font: 12px ui-monospace, monospace; border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>GP100 NS: map the back paddles to stick clicks</h1>
+  <p class="sub">The controller has no remap menu. You record a one-button <b>macro</b> on each paddle instead, using the controller only (no PC software).</p>
+
+  <div class="map">
+    <div class="chip"><span class="tag">M1</span><span class="arrow">→</span>Right stick click (R3)</div>
+    <div class="chip"><span class="tag">M2</span><span class="arrow">→</span>Left stick click (L3)</div>
+  </div>
+
+  <div class="stage">
+    <div class="card views">
+      <div>
+        <p class="viewlabel">Front</p>
+        <svg viewBox="0 0 420 250" aria-label="Front of controller">
+          <path class="shell" d="M70 60 Q100 30 160 38 L260 38 Q320 30 350 60 Q395 110 400 190 Q402 232 365 236 Q335 238 310 200 L280 168 L140 168 L110 200 Q85 238 55 236 Q18 232 20 190 Q25 110 70 60 Z"/>
+          <!-- home + light ring -->
+          <circle id="homeLight" cx="210" cy="66" r="17"/>
+          <g id="home"><circle class="part" cx="210" cy="66" r="11"/></g>
+          <text class="lbl" x="232" y="54">Home light</text>
+          <!-- left stick -->
+          <g id="ls"><circle class="part" cx="128" cy="98" r="30"/><circle class="part" cx="128" cy="98" r="16"/></g>
+          <text class="lbl" id="lsLbl" x="58" y="56">Left stick (L3)</text>
+          <!-- dpad -->
+          <path class="part" d="M154 128 h20 v20 h20 v20 h-20 v20 h-20 v-20 h-20 v-20 h20 z" transform="translate(0,-10)"/>
+          <!-- face buttons -->
+          <g><circle class="part" cx="300" cy="72" r="10"/><circle class="part" cx="322" cy="92" r="10"/>
+             <circle class="part" cx="278" cy="92" r="10"/><circle class="part" cx="300" cy="112" r="10"/></g>
+          <!-- right stick -->
+          <g id="rs"><circle class="part" cx="252" cy="140" r="30"/><circle class="part" cx="252" cy="140" r="16"/></g>
+          <text class="lbl" id="rsLbl" x="292" y="160">Right stick (R3)</text>
+          <!-- macro / settings pair, bottom centre -->
+          <g id="macro"><rect class="part" x="186" y="182" width="48" height="16" rx="6"/></g>
+          <text class="lbl" id="macroLbl" x="148" y="222">Macro / Settings keys (bottom centre)</text>
+          <line x1="210" y1="200" x2="210" y2="210" stroke="var(--muted)"/>
+        </svg>
+      </div>
+      <div>
+        <p class="viewlabel">Back, as you hold it (paddles on the underside)</p>
+        <svg viewBox="0 0 420 130" aria-label="Back paddles">
+          <path class="shell" d="M60 20 L360 20 Q395 40 395 80 Q395 118 360 118 L60 118 Q25 118 25 80 Q25 40 60 20 Z"/>
+          <g id="m1"><rect class="part" x="78" y="52" width="48" height="34" rx="8"/><text class="lbl strong" x="91" y="74">M1</text></g>
+          <g id="m3"><rect class="part" x="138" y="52" width="48" height="34" rx="8"/><text class="lbl strong" x="151" y="74">M3</text></g>
+          <g id="m4"><rect class="part" x="234" y="52" width="48" height="34" rx="8"/><text class="lbl strong" x="247" y="74">M4</text></g>
+          <g id="m2"><rect class="part" x="294" y="52" width="48" height="34" rx="8"/><text class="lbl strong" x="307" y="74">M2</text></g>
+          <text class="lbl" x="88" y="108">left hand</text>
+          <text class="lbl" x="276" y="108">right hand</text>
+        </svg>
+      </div>
+    </div>
+
+    <div class="card steps">
+      <div>
+        <div class="stepno" id="stepNo">Step 1 of 9</div>
+        <div class="steptitle" id="stepTitle"></div>
+        <div class="stepbody" id="stepBody"></div>
+      </div>
+      <div class="bar"><div id="bar"></div></div>
+      <div class="controls">
+        <button id="prev" aria-label="Previous step">◀</button>
+        <button id="play" class="primary">▶ Play</button>
+        <button id="next" aria-label="Next step">▶</button>
+      </div>
+      <div class="dots" id="dots"></div>
+      <div class="stepno"><kbd>Space</kbd> play/pause · <kbd>←</kbd><kbd>→</kbd> step</div>
+    </div>
+  </div>
+
+  <div class="card notes">
+    <h2>Good to know</h2>
+    <ul>
+      <li><b>Macro key</b> has the hollow-ring icon; <b>Settings</b> is the filled gear. They sit side by side at the bottom centre of the front.</li>
+      <li>If pressing the paddle again doesn't save in step 4, press the <b>Macro key</b> instead (that part of the manual is blurry).</li>
+      <li>A macro <i>replays</i> the press, so holding the paddle may not hold the stick click down. Fine for toggles; for hold actions use Steam Input.</li>
+      <li><b>To clear</b> a paddle, run the same steps again on it.</li>
+      <li>Paddle positions come from a small manual diagram: M1/M3 on the left, M2/M4 on the right. Which of each pair is outer is a best guess.</li>
+    </ul>
+  </div>
+</main>
+
+<script>
+const STEPS = [
+  { t: "Hold Macro + M1 for 3 s", b: "Press and hold the Macro key and the M1 paddle together. Keep holding until the Home light starts flashing.", on: ["macro","m1"], light: "", ms: 3500 },
+  { t: "Light flashes: recording", b: "Let go. The flashing light means M1 is now recording.", on: ["m1"], light: "flash", ms: 2500 },
+  { t: "Click the right stick once", b: "Press down on the right stick (R3) one time. That single press is what M1 will send.", on: ["rs"], press: "rs", light: "flash", ms: 3000 },
+  { t: "Press M1 again to save", b: "Press M1 to stop recording. The light stops flashing. (No luck? Press the Macro key instead.)", on: ["m1"], press: "m1", light: "solid", ms: 3000 },
+  { t: "Hold Macro + M2 for 3 s", b: "Now the other paddle: hold the Macro key and M2 together until the light flashes.", on: ["macro","m2"], light: "", ms: 3500 },
+  { t: "Light flashes: recording", b: "Let go. M2 is recording.", on: ["m2"], light: "flash", ms: 2500 },
+  { t: "Click the left stick once", b: "Press down on the left stick (L3) one time.", on: ["ls"], press: "ls", light: "flash", ms: 3000 },
+  { t: "Press M2 again to save", b: "Press M2 to stop recording. (Or the Macro key if M2 doesn't save it.)", on: ["m2"], press: "m2", light: "solid", ms: 3000 },
+  { t: "Test it", b: "On the PC press Win + R, type joy.cpl, open Properties and press each paddle. M1 should light the same button as clicking the right stick, M2 the left stick.", on: ["m1","m2"], light: "solid", ms: 4000 },
+];
+
+const $ = id => document.getElementById(id);
+const parts = ["macro","m1","m2","m3","m4","ls","rs","home"];
+const labelFor = { macro: "macroLbl", ls: "lsLbl", rs: "rsLbl" };
+let cur = 0, playing = false, start = 0, elapsed = 0, raf = 0;
+
+STEPS.forEach((_, i) => {
+  const d = document.createElement("button");
+  d.className = "dot"; d.textContent = i + 1; d.setAttribute("aria-label", "Step " + (i + 1));
+  d.onclick = () => go(i); $("dots").appendChild(d);
+});
+
+function render() {
+  const s = STEPS[cur];
+  $("stepNo").textContent = `Step ${cur + 1} of ${STEPS.length}`;
+  $("stepTitle").textContent = s.t;
+  $("stepBody").textContent = s.b;
+  parts.forEach(p => {
+    const g = $(p); const on = s.on.includes(p);
+    g.classList.toggle("on", on);
+    g.classList.toggle("press", s.press === p);
+    if (labelFor[p]) $(labelFor[p]).classList.toggle("on", on);
+  });
+  $("homeLight").setAttribute("class", s.light);
+  [...$("dots").children].forEach((d, i) => { d.classList.toggle("cur", i === cur); d.classList.toggle("done", i < cur); });
+}
+
+let ended = false;
+function go(i) { ended = false; cur =(i + STEPS.length) % STEPS.length; elapsed = 0; start = performance.now(); $("bar").style.width = "0"; render(); }
+
+function tick(now) {
+  if (!playing) return;
+  const t = elapsed + (now - start), ms = STEPS[cur].ms;
+  $("bar").style.width = Math.min(100, t / ms * 100) + "%";
+  if (t >= ms) {
+    if (cur === STEPS.length - 1) { setPlaying(false); ended = true; return; }
+    go(cur + 1);
+  }
+  raf = requestAnimationFrame(tick);
+}
+
+function setPlaying(p) {
+  if (p && ended) go(0);
+  playing = p;
+  $("play").textContent = p ? "❚❚ Pause" : "▶ Play";
+  if (p) { start = performance.now(); raf = requestAnimationFrame(tick); }
+  else { cancelAnimationFrame(raf); elapsed += performance.now() - start; }
+}
+
+$("play").onclick = () => setPlaying(!playing);
+$("prev").onclick = () => go(cur - 1);
+$("next").onclick = () => go(cur + 1);
+document.addEventListener("keydown", e => {
+  if (e.code === "Space") { e.preventDefault(); setPlaying(!playing); }
+  if (e.key === "ArrowRight") go(cur + 1);
+  if (e.key === "ArrowLeft") go(cur - 1);
+});
+go(0);
+</script>
+</body>
+</html>
