@@ -78,17 +78,17 @@
       "id": "bluetooth",
       "label": "Bluetooth (PC / phone)",
       "transport": "bluetooth",
-      "api": "ble-gamepad",
+      "api": "xinput",
       "howToSelect": "Mode switch to BT, hold Home 3 s, pair \"XBOX Wireless Controller\".",
       "usb": null,
-      "hostName": "XBOX Wireless Controller",
+      "hostName": "Xbox Wireless Controller (classic Bluetooth HID 045E:02FD, Windows' \"Bluetooth XINPUT compatible input device\")",
       "pairingLight": { "target": "home-ring", "colors": ["blue"], "pattern": "flash", "code": "pair-bt" },
       "connectedLight": { "target": "home-ring", "colors": ["blue"], "pattern": "solid", "code": "connected-bt" },
-      "batteryReadable": "unknown",
+      "batteryReadable": "no",
       "neverWrite": false,
       "confidence": "C",
-      "sources": ["M-EN"],
-      "note": "The app reads Windows' Bluetooth battery property (read-only) if Windows has one for the pad; not yet checked with this pad in BT mode."
+      "sources": ["M-EN", "owner-probe"],
+      "note": "Seen 2026-12-16: classic Bluetooth (not BLE), poses as an Xbox One S pad 045E:02FD and gets an XInput slot. Windows stores no battery level for it and XInput reports 'disconnected/empty', so battery is not readable. Unlike the dongle, the XInput packet number only changes on input."
     },
     {
       "id": "switch",

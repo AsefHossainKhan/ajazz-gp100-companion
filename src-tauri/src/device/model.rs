@@ -213,9 +213,15 @@ impl PnpNode {
     }
 }
 
-/// Parses `VID_045E&PID_028E` (case-insensitive) anywhere in `s`.
+/// Parses `VID_045E&PID_028E` (case-insensitive) anywhere in `s`, or the
+/// Bluetooth form `VID&0002045E_PID&02FD` (4-digit source prefix, then the id).
 pub fn parse_vid_pid(s: &str) -> Option<(u16, u16)> {
     let up = s.to_ascii_uppercase();
+    if let (Some(v), Some(p)) = (up.find("VID&"), up.find("_PID&")) {
+        let vid = u16::from_str_radix(up.get(v + 8..v + 12)?, 16).ok()?;
+        let pid = u16::from_str_radix(up.get(p + 5..p + 9)?, 16).ok()?;
+        return Some((vid, pid));
+    }
     let v = up.find("VID_")?;
     let vid = u16::from_str_radix(up.get(v + 4..v + 8)?, 16).ok()?;
     let p = up.find("PID_")?;
@@ -331,10 +337,22 @@ pub fn classify(nodes: &[PnpNode]) -> Detection {
             devices.push(mk(Some("wired-dinput"), "C", "0079:181C on USB: the pad's wired D-INPUT mode".into(), false));
         } else if (en == "BTHENUM" || en == "BTHLE") && n.instance_id.to_ascii_uppercase().contains("\\DEV_") {
             let l = n.label();
+            // The BT device node has no VID/PID; its service nodes (same address) carry it.
+            let addr = n.instance_id.rsplit('_').next().unwrap_or("").to_ascii_uppercase();
+            let bt_id = nodes
+                .iter()
+                .filter(|o| addr.len() == 12 && o.instance_id.to_ascii_uppercase().contains(&addr))
+                .find_map(|o| parse_vid_pid(&o.instance_id));
+            let mut push = |mode, conf, reason: &str| {
+                let mut d = mk(Some(mode), conf, reason.into(), false);
+                d.vid = bt_id.map(|i| hex(i.0));
+                d.pid = bt_id.map(|i| hex(i.1));
+                devices.push(d);
+            };
             if l.contains("xbox wireless controller") {
-                devices.push(mk(Some("bluetooth"), "L", "Bluetooth device named \"Xbox Wireless Controller\"".into(), false));
+                push("bluetooth", "C", "Bluetooth device named \"Xbox Wireless Controller\"");
             } else if l.contains("pro controller") {
-                devices.push(mk(Some("switch"), "G", "Bluetooth device named \"Pro Controller\"".into(), false));
+                push("switch", "G", "Bluetooth device named \"Pro Controller\"");
             }
         } else if en == "HID" && n.is_hid_gamepad() && !n.instance_id.to_ascii_uppercase().contains("&IG_") {
             // Non-XInput gamepads (e.g. D-INPUT mode). XInput pads' HID nodes carry IG_xx.
@@ -532,6 +550,10 @@ mod tests {
         assert_eq!(parse_vid_pid("USB\\VID_045E&PID_028E\\7&DD4F675&0&2"), Some((0x045E, 0x028E)));
         assert_eq!(parse_vid_pid("hid\\vid_1a34&pid_f517\\8&30"), Some((0x1A34, 0xF517)));
         assert_eq!(parse_vid_pid("BTHENUM\\DEV_112233445566"), None);
+        assert_eq!(
+            parse_vid_pid("BTHENUM\\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002045E_PID&02FD\\A&2DD68AB9&0&001122334455_C00000000"),
+            Some((0x045E, 0x02FD))
+        );
     }
 
     const HUB: &str = "USB\\VID_FEED&PID_0002\\6&11d9f99&0&1";
@@ -619,10 +641,27 @@ mod tests {
             hardware_ids: vec!["HID\\VID_1234&PID_5678".into(), "HID_DEVICE_UP:0001_U:0005".into()],
             ..Default::default()
         };
-        let d = classify(&[bt, dinput]);
+        let d = classify(&[bt.clone(), dinput]);
         assert_eq!(d.mode_id.as_deref(), Some("bluetooth"));
         let unk = d.devices.iter().find(|x| x.mode_id.is_none()).unwrap();
         assert_eq!((unk.vid.as_deref(), unk.pid.as_deref()), (Some("1234"), Some("5678")));
+
+        // Seen 2026-12-16: classic BT node + HID service node carrying 045E:02FD.
+        let bt_dev = PnpNode {
+            instance_id: "BTHENUM\\DEV_001122334455\\A&2DD68AB9&0&BLUETOOTHDEVICE_001122334455".into(),
+            present: true,
+            name: Some("Xbox Wireless Controller".into()),
+            ..Default::default()
+        };
+        let bt_hid = PnpNode {
+            instance_id: "BTHENUM\\{00001124-0000-1000-8000-00805F9B34FB}_VID&0002045E_PID&02FD\\A&2DD68AB9&0&001122334455_C00000000".into(),
+            present: true,
+            name: Some("Bluetooth XINPUT compatible input device".into()),
+            ..Default::default()
+        };
+        let d = classify(&[bt_dev, bt_hid]);
+        assert_eq!(d.devices.len(), 1);
+        assert_eq!((d.devices[0].vid.as_deref(), d.devices[0].pid.as_deref()), (Some("045E"), Some("02FD")));
     }
 
     #[test]

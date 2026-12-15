@@ -75,7 +75,7 @@ Positions are given for the player holding the pad normally (face toward the pla
 | Mode | How to select | Light while pairing → connected | Shows up on the host as | Conf. | Source |
 |---|---|---|---|---|---|
 | **NS** (Switch, Bluetooth) | Mode switch → NS | Ring flashes **yellow** → stays on (in the NS colour) | Switch Pro Controller on the Switch | C (light), L (Pro Controller identity) | [M-EN] light table, connection list |
-| **BT** (PC, Android, iOS) | Mode switch → BT | Flashes **blue** → steady blue | BT name **"XBOX Wireless Controller"** | C | [M-EN] "BT: XBOX Wireless Controller", [M-GP100] |
+| **BT** (PC, Android, iOS) | Mode switch → BT | Flashes **blue** → steady blue | BT name **"XBOX Wireless Controller"**; classic BT HID **`045E:02FD`** (Xbox One S id), XInput via Windows' built-in driver; no battery level exposed | C | [M-EN] "BT: XBOX Wireless Controller", [M-GP100], owner probe 2026-12-16 |
 | **2.4G receiver** | Mode switch → dongle | Flashes **red** → steady red | XInput Xbox 360 pad **`045E:028E`** | C | [M-EN], owner probe (PLAN.md) |
 | **Wired** | Plug USB-C cable (switch position doesn't matter) | **Solid red** (X-INPUT, default) | XInput Xbox 360 pad **`045E:028E`** | C | [M-EN], owner probe |
 | Wired, D-INPUT | −/+ held 3 s (see 2.3) | Solid **blue** | HID game controller **`0079:181C`** | C | [M-EN], owner probe 2026-12-16 |
@@ -240,7 +240,7 @@ The ring is the manual's "mode indicator light" and also "follows changes in the
 ## 8. Open questions (owner to check by eye / by hand)
 
 1. **Bottom-row order on the owner's unit**: Screenshot · Settings (gear) · Macro, left to right? (Confirmed on a white review unit only.)
-2. **Mode-switch positions**: which slider position is NS / BT / 2.4G (printed order "NS/BT/⚲" seen from the back)?
+2. **Mode-switch positions**: which slider position is NS / BT / 2.4G (printed order "NS/BT/⚲" seen from the back)? Owner (2026-12-16): three positions, dongle (also used for wired) · BT · NS; exact left/right order still to confirm.
 3. ~~**−/+ wired switch**~~ Answered 2026-12-16: hold − and + together 3 s; cycles red → blue → white → red.
 4. **Macro save step**: after Macro + M1 (3 s) and the button presses, does pressing **M1** again save it (light flashes once)?
 5. **Single-button paddle**: does it mirror a hold or send a tap? (The app's tester can measure this.)
