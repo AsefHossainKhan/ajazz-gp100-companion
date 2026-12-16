@@ -2,7 +2,8 @@
 
 A small Windows app for the **AJAZZ GP100 NS** gamepad: a live button tester, a rumble test, and
 step-by-step guides for the settings you make on the controller itself (back paddles and macros, RGB,
-vibration level, turbo, modes and pairing). Support for the plain GP100 is planned.
+vibration level, turbo, modes and pairing). The plain **AJAZZ GP100** has its own profile too, marked
+**untested**: it's built from the manual, and nobody here owns one yet.
 
 > **Unofficial.** This is a fan-made project. It is not affiliated with or endorsed by AJAZZ.
 > "AJAZZ" and "GP100" are used only to say which controller the app is for.
@@ -11,6 +12,14 @@ vibration level, turbo, modes and pairing). Support for the plain GP100 is plann
 
 **Status: alpha** (`0.1.0-alpha.1`). Tested on Windows 11 with a GP100 NS on the 2.4 GHz dongle.
 Bluetooth and the wired modes are detected, but have had less testing.
+
+### Help us verify the guides
+
+Only the paddle guide (put a button on M1/M2 and check it holds) has been done on a real GP100 NS.
+Every other guide, and the whole plain GP100 profile, has only been played through on screen. Those
+guides carry an **Untested** badge with a **tell us if it works** link. It opens a GitHub issue with the
+guide name, controller model and app version already filled in, and nothing else. A quick "worked" or
+"the light was blue, not red" helps a lot.
 
 ## What it does
 
@@ -136,7 +145,8 @@ Issues and pull requests are welcome, especially:
 
 - Results from a GP100 NS over Bluetooth or in the wired D-INPUT / Switch Pro modes.
 - Answers to the open questions on the guide pages (things the manual leaves unclear).
-- Plain GP100 owners: a profile for it is planned and needs testing.
+- Plain GP100 owners: the GP100 profile is untested. Tell us which guides work, and what Windows shows the
+  controller as (Device Manager or `cargo run --example probe` in `src-tauri`).
 
 Please run `pnpm check` and `cargo test` before opening a PR. Never add code that writes to the controller
 or the dongle's vendor interface: a bad write can brick it.

@@ -17,7 +17,7 @@ export interface PageDef {
 
 export const pages: PageDef[] = [
   { id: "tester", label: "Tester", blurb: "Live buttons, sticks, triggers and rumble test.", categories: [], plannedStep: 4 },
-  { id: "paddles", label: "Paddles & Macros", blurb: "Record a button or macro onto M1–M4.", categories: ["paddles"], plannedStep: 5 },
+  { id: "paddles", label: "Paddles & Macros", blurb: "Record a button or macro onto a back paddle.", categories: ["paddles"], plannedStep: 5 },
   { id: "lighting", label: "Lighting", blurb: "RGB effect, colour and brightness.", categories: ["lighting"], plannedStep: 5 },
   { id: "vibration", label: "Vibration", blurb: "Set rumble strength on the controller.", categories: ["vibration"], plannedStep: 5 },
   { id: "turbo", label: "Turbo", blurb: "Rapid fire per button, and its speed.", categories: ["turbo"], plannedStep: 5 },

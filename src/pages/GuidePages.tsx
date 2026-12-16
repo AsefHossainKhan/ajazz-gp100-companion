@@ -6,9 +6,9 @@
 import { useEffect, useRef, useState } from "react";
 import type { Profile } from "../profiles";
 import type { LightState } from "../profiles/schema";
-import type { Controller, PressKey } from "../device";
+import { detectedMode, type Controller, type PressKey } from "../device";
 import { ControllerBack, ControllerFront } from "../art";
-import { ConnectionPill, GuideBrowser, QuestionAsk, walkthroughsIn } from "../guides/GuideBrowser";
+import { ConnectionPill, GuideBrowser, QuestionBox, walkthroughsIn } from "../guides/GuideBrowser";
 import { keyName, keysFor } from "../guides/verify";
 import { shortName } from "../guides/player";
 import { setFinding, updateSetup, useMySetup } from "../setup/mySetup";
@@ -43,7 +43,7 @@ export function LightingPage({ profile, controller }: P) {
           <h2>Which effect is on now?</h2>
           <ConnectionPill profile={profile} controller={controller} />
         </div>
-        <p className="muted small">The PC can't see the lights. Tap Settings on the controller until you like it, then click the matching card so My Setup remembers.</p>
+        <p className="muted small">The PC can't see the lights. Change the effect on the controller (the guide below shows how) until you like it, then click the matching card so My Setup remembers.</p>
         <div className="rgb-preview">
           {profile.rgbModes.map((m) => (
             <button key={m.index} type="button" className="rgb-card" aria-pressed={setup.rgb.mode === m.index && !setup.rgb.off} onClick={() => setRgb({ mode: m.index, off: false })}>
@@ -79,10 +79,7 @@ export function LightingPage({ profile, controller }: P) {
         </div>
       </section>
       <GuideBrowser profile={profile} controller={controller} walkthroughs={walkthroughsIn(profile, ["lighting"])} />
-      <section className="panel-box" style={{ marginTop: 16 }}>
-        <QuestionAsk profile={profile} id="q-rgb-color" />
-        <QuestionAsk profile={profile} id="q-rgb-off" />
-      </section>
+      <QuestionBox profile={profile} ids={["q-rgb-color", "q-rgb-off", "q-rgb-brightness-direction"]} />
     </>
   );
 }
@@ -134,9 +131,7 @@ export function VibrationPage({ profile, controller }: P) {
         </div>
       </section>
       <GuideBrowser profile={profile} controller={controller} walkthroughs={walkthroughsIn(profile, ["vibration"])} />
-      <section className="panel-box" style={{ marginTop: 16 }}>
-        <QuestionAsk profile={profile} id="q-vibration-direction" />
-      </section>
+      <QuestionBox profile={profile} ids={["q-vibration-direction"]} />
     </>
   );
 }
@@ -234,9 +229,7 @@ export function TurboPage({ profile, controller }: P) {
           if (w.id === "turbo-cycle" && step.verify && "question" in step.verify && r.repeat && !r.repeat.repeating && v.button) setBtn(v.button, null);
         }}
       />
-      <section className="panel-box" style={{ marginTop: 16 }}>
-        <QuestionAsk profile={profile} id="q-turbo-cycle" />
-      </section>
+      <QuestionBox profile={profile} ids={["q-turbo-cycle"]} />
     </>
   );
 }
@@ -246,7 +239,7 @@ export function TurboPage({ profile, controller }: P) {
 export function ModesPage({ profile, controller }: P) {
   const { setup, update } = useMySetup(profile.id);
   const { state, detection } = controller;
-  const mode = profile.connectionModes.find((m) => m.id === detection?.modeId) ?? null;
+  const mode = detectedMode(profile.connectionModes, detection);
   const live = mode && (state.connected || mode.api !== "xinput") ? mode : null;
   const modes = profile.connectionModes.filter((m) => !m.neverWrite);
   const wired = modes.filter((m) => m.transport === "usb");
@@ -263,7 +256,7 @@ export function ModesPage({ profile, controller }: P) {
         <div className="pick-grid">
           <figure>
             <ControllerFront profile={profile} highlight={["home"]} light={shown?.connectedLight ?? null} />
-            <figcaption>{shown ? `${shown.label}: ring ${shown.connectedLight?.colors.join("/") ?? "off"}` : "No controller detected"}</figcaption>
+            <figcaption>{shown ? `${shown.label}: light ${shown.connectedLight?.colors.join("/") ?? "off"}` : state.connected ? "XInput controller (mode not detected)" : "No controller detected"}</figcaption>
           </figure>
           <figure>
             <ControllerBack profile={profile} highlight={["mode-switch"]} modeSwitch={pos} />
@@ -328,10 +321,7 @@ export function CalibrationPage({ profile, controller }: P) {
         the triggers reach 255, you don't need to calibrate.
       </p>
       <GuideBrowser profile={profile} controller={controller} walkthroughs={walkthroughsIn(profile, ["calibration", "lock"])} onCheck={answerOnPass(profile)} />
-      <section className="panel-box" style={{ marginTop: 16 }}>
-        <QuestionAsk profile={profile} id="q-calibrate" />
-        <QuestionAsk profile={profile} id="q-lock" />
-      </section>
+      <QuestionBox profile={profile} ids={["q-calibrate", "q-lock"]} />
     </>
   );
 }
@@ -340,9 +330,7 @@ export function PowerPage({ profile, controller }: P) {
   return (
     <>
       <GuideBrowser profile={profile} controller={controller} walkthroughs={walkthroughsIn(profile, ["power"])} onCheck={answerOnPass(profile)} />
-      <section className="panel-box" style={{ marginTop: 16 }}>
-        <QuestionAsk profile={profile} id="q-sleep" />
-      </section>
+      <QuestionBox profile={profile} ids={["q-sleep"]} />
     </>
   );
 }

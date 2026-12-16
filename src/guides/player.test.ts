@@ -139,3 +139,31 @@ describe("player state machine", () => {
     expect(v.every((x) => !x.blocking)).toBe(true);
   });
 });
+
+describe("GP100 walkthroughs in the player", () => {
+  const g = validateProfile(rawProfiles.gp100);
+  if (!g.ok) throw new Error(g.errors.join("\n"));
+  const gp = g.profile;
+
+  for (const w of gp.walkthroughs) {
+    it(`${w.id} resolves and plays to the end`, () => {
+      const resolved = resolveSteps(w, defaultVars(w), gp);
+      const steps = playerSteps(resolved);
+      expect(steps.length).toBe(w.steps.length);
+      for (const st of resolved) {
+        expect(st.text).not.toMatch(/\{\w+\}/);
+        for (const h of st.highlight) expect(gp.controls.some((c) => c.id === h)).toBe(true);
+      }
+      let s: PlayerState = initialPlayer;
+      for (let i = 0; i < steps.length; i++) s = playerReducer(steps, s, { type: "next" });
+      expect(s.finished).toBe(true);
+    });
+  }
+
+  it("says M and the GP100's own key names", () => {
+    const w = gp.walkthroughs.find((x) => x.id === "paddle-map")!;
+    const steps = resolveSteps(w, { paddle: "m2", target: "a" }, gp);
+    expect(steps[1].text).toBe("Hold M and M2 together until the left grip lights flash white slowly.");
+    expect(steps[1].highlight).toEqual(["m", "m2"]);
+  });
+});

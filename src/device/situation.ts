@@ -20,6 +20,16 @@ export type Situation =
   | { kind: "unknown-gamepad"; device: DetectedDevice }
   | { kind: "none" };
 
+/**
+ * The profile's connection mode the device layer detected. Modes marked
+ * `detectable: false` are never claimed (an untested model can't be told
+ * apart from the GP100 NS by its USB ids), so the page shows a generic name.
+ */
+export function detectedMode(modes: readonly ConnectionMode[], detection: Detection | null): ConnectionMode | null {
+  if (!detection?.modeId) return null;
+  return modes.find((m) => m.id === detection.modeId && m.detectable !== false) ?? null;
+}
+
 export function situation(
   modes: readonly ConnectionMode[],
   state: PadState,
@@ -28,12 +38,14 @@ export function situation(
 ): Situation {
   if (health.status === "unavailable") return { kind: "browser" };
   if (health.status === "failed") return { kind: "failed", message: health.message };
-  const mode = modes.find((m) => m.id === detection?.modeId) ?? null;
+  const mode = detectedMode(modes, detection);
   if (state.connected) return { kind: "connected", mode: mode && mode.api === "xinput" ? mode : null };
   if (health.status === "starting" && !detection) return { kind: "starting" };
   if (mode && mode.api !== "xinput") return { kind: "other-mode", mode };
   if (detection?.dongle === "waiting") return { kind: "asleep" };
-  const unknown = detection?.devices.find((d) => d.modeId === null && !d.neverWrite);
+  // A device the profile doesn't claim (unknown ids, or a mode this profile can't detect) is shown as-is.
+  const claimed = new Set(modes.filter((m) => m.detectable !== false).map((m) => m.id));
+  const unknown = detection?.devices.find((d) => !d.neverWrite && (d.modeId === null || !claimed.has(d.modeId)));
   if (unknown) return { kind: "unknown-gamepad", device: unknown };
   return { kind: "none" };
 }

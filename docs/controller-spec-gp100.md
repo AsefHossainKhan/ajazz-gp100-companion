@@ -98,9 +98,20 @@ A separate PlayStation model: **wired + Bluetooth** only (no 2.4G), for **PS4 an
 
 ---
 
+## 5b. Layout from product photos (2026-12-16, step 7)
+
+Public retail photos (white and black "Galaxy" units), used only as a layout reference for the app's original drawing. **L** unless marked.
+
+- Front: inset face panel; top row of three pill keys (−, HOME, +), no ring round HOME; cross D-pad lower left, right stick lower right.
+- A small column of status lights between the D-pad and the right stick, and a round key below them, which is probably the **M** key (**G**).
+- RGB stripes run down the inner edge of each grip.
+- Back: two hexagonal back keys on the grips; a labelled photo puts **M1 under the left hand, M2 under the right**. Two upright trigger
+  switches under a label plate; a small horizontal slider (mode switch) in the middle with a pinhole below it (probably the reset hole, **G**).
+- Photos don't show the mode switch's position order.
+
 ## 6. Open questions
 
-1. Where the M key sits, and which hand holds M1/M2.
+1. Where the M key sits, and which hand holds M1/M2. (Photos suggest: M low in the centre; M1 left, M2 right. See 5b.)
 2. The real RGB brightness direction (the manual contradicts the NS manual).
 3. The exact step to clear a paddle (the manual text is garbled).
 4. VID/PID in each mode (needs a GP100 to probe).

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { appKeys, parseSettings } from "./settings";
 import { compareVersions, parseVersion, pickLatest, updateToShow } from "./updates";
-import { reportBody, reportUrl } from "./report";
+import { guideCheckBody, guideCheckUrl, reportBody, reportUrl } from "./report";
 
 describe("versions", () => {
   it("parses semver with v and pre-release", () => {
@@ -63,5 +63,21 @@ describe("report", () => {
     const u = new URL(reportUrl(info));
     expect(u.origin + u.pathname).toBe("https://github.com/AsefHossainKhan/ajazz-gp100-companion/issues/new");
     expect(u.searchParams.get("body")).toBe(reportBody(info));
+  });
+});
+
+describe("guide check issue", () => {
+  const info = { guide: "Change the RGB effect", guideId: "rgb-mode", model: "GP100", appVersion: "0.1.0" };
+  it("carries only guide, model and app version", () => {
+    const body = guideCheckBody(info);
+    expect(body).toContain("Guide: Change the RGB effect (`rgb-mode`)");
+    expect(body).toContain("Controller: GP100");
+    expect(body).toContain("App version: 0.1.0");
+    expect(body).not.toMatch(/Windows|Connection/);
+  });
+  it("prefills a GitHub new-issue link", () => {
+    const url = new URL(guideCheckUrl(info));
+    expect(url.pathname).toMatch(/\/issues\/new$/);
+    expect(url.searchParams.get("title")).toBe("Guide check: Change the RGB effect (GP100)");
   });
 });

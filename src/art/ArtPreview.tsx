@@ -9,7 +9,9 @@ import type { LightState } from "../profiles/schema";
 import { ControllerBack, ControllerFront } from "./ControllerArt";
 
 export function ArtPreview() {
-  const profile = loadProfiles().profiles.find((p) => p.id === "gp100ns")!;
+  const all = loadProfiles().profiles;
+  const [modelId, setModelId] = useState("gp100ns");
+  const profile = all.find((p) => p.id === modelId) ?? all[0];
   const [labels, setLabels] = useState<"xbox" | "ns">("xbox");
   const lights: [string, LightState | LightState[] | null][] = [
     ["off", null],
@@ -20,13 +22,18 @@ export function ArtPreview() {
       <div>
         <button className="btn" onClick={() => setLabels(labels === "xbox" ? "ns" : "xbox")}>
           Labels: {labels}
-        </button>
+        </button>{" "}
+        {all.map((p) => (
+          <button key={p.id} className="btn" aria-pressed={p.id === profile.id} onClick={() => setModelId(p.id)}>
+            {p.model.shortName}
+          </button>
+        ))}
       </div>
       <div className="pad-art-pair">
-        <ControllerFront profile={profile} labels={labels} highlight={["macro"]} pulse={["home"]} pressed={["a", "lt"]}
+        <ControllerFront profile={profile} labels={labels} highlight={["macro", "m"]} pulse={["home"]} pressed={["a", "lt"]}
           triggers={{ left: 0.6 }} dpad={["up"]} sticks={{ left: { x: 0.7, y: 0.7 } }} dimOthers
           light={{ target: "home-ring", colors: ["red"], pattern: "flash" }} />
-        <ControllerBack profile={profile} labels={labels} highlight={["macro"]} pulse={["m1"]} pressed={["m3"]} modeSwitch="dongle" dimOthers />
+        <ControllerBack profile={profile} labels={labels} highlight={["macro", "m"]} pulse={["m1"]} pressed={["m3", "m2"]} modeSwitch="dongle" dimOthers />
       </div>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12 }}>
         {lights.map(([name, l]) => (

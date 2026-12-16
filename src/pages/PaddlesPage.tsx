@@ -7,7 +7,7 @@ import { useState } from "react";
 import type { Profile } from "../profiles";
 import type { Controller } from "../device";
 import { ControllerBack, ControllerFront } from "../art";
-import { GuideBrowser, ConnectionPill, QuestionAsk } from "../guides/GuideBrowser";
+import { GuideBrowser, ConnectionPill, QuestionBox } from "../guides/GuideBrowser";
 import { shortName } from "../guides/player";
 import { removePaddle, setFinding, setPaddle, useMySetup, type PaddleEntry } from "../setup/mySetup";
 
@@ -205,11 +205,7 @@ export function PaddlesPage({ profile, controller }: { profile: Profile; control
         )}
       />
 
-      <section className="panel-box" style={{ marginTop: 16 }}>
-        <QuestionAsk profile={profile} id="q-bottom-row" />
-        <QuestionAsk profile={profile} id="q-stick-click-record" />
-        <QuestionAsk profile={profile} id="q-paddle-hold" />
-      </section>
+      <QuestionBox profile={profile} ids={["q-bottom-row", "q-stick-click-record", "q-paddle-hold", "q-m-key", "q-paddle-clear"]} />
     </>
   );
 }

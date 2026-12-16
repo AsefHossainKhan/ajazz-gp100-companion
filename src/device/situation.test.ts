@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { loadProfiles } from "../profiles";
 import { emptyPadState, type Detection, type DetectedDevice } from "./types";
-import { padSlots, situation } from "./situation";
+import { detectedMode, padSlots, situation } from "./situation";
 import { healthFrom } from "./useController";
 
 const modes = loadProfiles().profiles.find((p) => p.id === "gp100ns")!.connectionModes;
@@ -31,6 +31,21 @@ describe("situation", () => {
   });
   it("lists pad slots", () => {
     expect(padSlots({ ...emptyPadState, slots: [true, false, true, false] })).toEqual([0, 2]);
+  });
+});
+
+describe("an untested model that can't be detected (GP100)", () => {
+  const gp = loadProfiles().profiles.find((p) => p.id === "gp100")!.connectionModes;
+  it("never claims the NS's detected mode", () => {
+    const s = { ...emptyPadState, connected: true };
+    expect(detectedMode(gp, det("dongle"))).toBeNull();
+    expect(situation(gp, s, det("dongle"), ok)).toEqual({ kind: "connected", mode: null });
+  });
+  it("shows a non-XInput device the NS layer recognised as an unknown pad", () => {
+    expect(situation(gp, emptyPadState, det("wired-dinput", "absent", [dev("wired-dinput")]), ok).kind).toBe("unknown-gamepad");
+  });
+  it("still trusts modes for the GP100 NS", () => {
+    expect(detectedMode(modes, det("dongle"))?.id).toBe("dongle");
   });
 });
 

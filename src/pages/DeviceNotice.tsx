@@ -80,9 +80,18 @@ function messageFor(s: Situation, profile: Profile): { title: string; body: Reac
   const xinput = profile.connectionModes.find((m) => m.id === "wired-xinput");
   switch (s.kind) {
     case "connected":
-      return s.mode
-        ? null
-        : {
+      if (s.mode) return null;
+      if (profile.connectionModes.some((m) => m.detectable === false))
+        return {
+          title: "Connected as an XInput controller",
+          body: (
+            <>
+              The app can't tell a {name} from other GP100-family pads by its connection, so it trusts the model you
+              picked. If this isn't a {name}, use <strong>Change controller</strong>.
+            </>
+          ),
+        };
+      return {
             title: "Connected, mode not recognised",
             body: (
               <>
@@ -91,7 +100,7 @@ function messageFor(s: Situation, profile: Profile): { title: string; body: Reac
                 unplug the other pad.
               </>
             ),
-          };
+      };
     case "browser":
       return {
         title: "Open the desktop app",
@@ -133,7 +142,7 @@ function messageFor(s: Situation, profile: Profile): { title: string; body: Reac
             <>
               The app reads controllers through XInput, so it can't show this mode.{" "}
               {xinput?.connectedLight ? (
-                <>Hold − and + together for 3 s until the ring turns red (X-INPUT).</>
+                <>Hold − and + together for 3 s until the {profile.model.statusLightName} turns red (X-INPUT).</>
               ) : (
                 <>Switch the controller to X-INPUT.</>
               )}

@@ -2,13 +2,15 @@
   "schemaVersion": 1,
   "id": "gp100ns",
   "available": true,
+  "verified": "hardware-verified",
   "model": {
     "name": "AJAZZ GP100 NS",
     "brand": "AJAZZ",
     "shortName": "GP100 NS",
     "tagline": "Tri-mode pad with 4 back paddles, Hall sticks and triggers",
     "specDoc": "docs/controller-spec-gp100ns.md",
-    "fccId": "2AY3H-GP100"
+    "fccId": "2AY3H-GP100",
+    "art": "gp100ns"
   },
   "connectionModes": [
     {
@@ -1364,6 +1366,7 @@
         "Still stuck: try saving with Macro instead of the paddle, or press the reset hole and start over (this wipes all paddles)."
       ],
       "confidence": "C",
+      "verified": "hardware-verified",
       "sources": [
         "M-EN",
         "M-CN",
@@ -1465,6 +1468,7 @@
         "If playback is too slow, record again with shorter pauses: the timing is copied exactly."
       ],
       "confidence": "L",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-CN",
@@ -1531,6 +1535,7 @@
         "The reset hole clears all four paddles at once (and resets lighting)."
       ],
       "confidence": "L",
+      "verified": "untested",
       "sources": [
         "M-CN",
         "M-GP100"
@@ -1603,6 +1608,7 @@
         "Doing it again may switch the button to auto-fire or back to normal (see 'Switch rapid-fire type')."
       ],
       "confidence": "C",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-CN"
@@ -1666,6 +1672,7 @@
         "To start fresh, cancel all rapid fire (hold Settings 3 s) and set it again."
       ],
       "confidence": "G",
+      "verified": "untested",
       "sources": [
         "M-GP100"
       ]
@@ -1728,6 +1735,7 @@
         "If up made it slower, the direction is swapped on your unit: just use the other way."
       ],
       "confidence": "C",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-CN",
@@ -1771,6 +1779,7 @@
         "Hold Settings a full 3 seconds; a short tap changes the RGB effect instead."
       ],
       "confidence": "C",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-CN"
@@ -1836,6 +1845,7 @@
         "If nothing rumbles at all, push up three times to get back to 100 %."
       ],
       "confidence": "C",
+      "verified": "untested",
       "sources": [
         "M-CN",
         "R-CUBIQ",
@@ -1888,6 +1898,7 @@
         "A tap, not a hold: holding Settings 3 s cancels rapid fire instead."
       ],
       "confidence": "C",
+      "verified": "untested",
       "sources": [
         "M-EN"
       ]
@@ -1935,6 +1946,7 @@
         "One push per level; go back to the middle between pushes."
       ],
       "confidence": "C",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "R-CUBIQ"
@@ -2002,6 +2014,7 @@
         "Try L3, then R3, then both together, and note in My Setup which one worked."
       ],
       "confidence": "L",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-GP100"
@@ -2051,6 +2064,7 @@
         "If nothing works, note it in My Setup: the NS may not have an off switch."
       ],
       "confidence": "G",
+      "verified": "untested",
       "sources": [
         "R-CUBIQ",
         "M-GP100"
@@ -2143,6 +2157,7 @@
         "Unplug the USB-C cable: on the cable the receiver goes into update mode."
       ],
       "confidence": "C",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-GP100"
@@ -2219,6 +2234,7 @@
         "Battery level isn't shown over Bluetooth on this controller."
       ],
       "confidence": "C",
+      "verified": "untested",
       "sources": [
         "M-EN"
       ]
@@ -2289,6 +2305,7 @@
         "Use the cable trick: plug into the docked Switch, wait for it to show up, unplug."
       ],
       "confidence": "C",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-GP100"
@@ -2395,6 +2412,7 @@
         "Most PC games want red (X-INPUT). The app's tester only works in red."
       ],
       "confidence": "C",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-GP100",
@@ -2530,6 +2548,7 @@
         "Don't touch the sticks during the motion step."
       ],
       "confidence": "L",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-CN",
@@ -2609,6 +2628,7 @@
         "If it wakes instead, you pressed Home first: press L3 and R3 first, then add Home."
       ],
       "confidence": "L",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-GP100"
@@ -2652,6 +2672,7 @@
         "Or just leave it: it sleeps after about 5 minutes."
       ],
       "confidence": "L",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-GP100"
@@ -2710,6 +2731,7 @@
         "If nothing lights up, charge it, or it may be locked: charging by cable unlocks it."
       ],
       "confidence": "L",
+      "verified": "untested",
       "sources": [
         "M-GP100"
       ]
@@ -2764,6 +2786,7 @@
         "If it won't wake, charge it with the cable."
       ],
       "confidence": "C",
+      "verified": "untested",
       "sources": [
         "M-EN",
         "M-GP100"

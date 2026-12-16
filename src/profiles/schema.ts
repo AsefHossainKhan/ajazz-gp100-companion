@@ -19,6 +19,14 @@ import { z } from "zod";
 export const Confidence = z.enum(["C", "L", "G"]);
 export type Confidence = z.infer<typeof Confidence>;
 
+/**
+ * Has someone actually done this on a real controller?
+ * hardware-verified = done on a real unit and it worked; untested = only played through on screen.
+ * Separate from `Confidence`, which says how sure the facts are.
+ */
+export const Verified = z.enum(["hardware-verified", "untested"]);
+export type Verified = z.infer<typeof Verified>;
+
 /** Lowercase id: letters, digits, dashes. Used for controls, modes, walkthroughs. */
 const Id = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "ids are lowercase-kebab");
 
@@ -96,6 +104,11 @@ export const ConnectionMode = z.object({
   pairingLight: LightState.nullable(),
   connectedLight: LightState.nullable(),
   batteryReadable: z.enum(["yes", "no", "unknown"]),
+  /**
+   * false = the app can't recognise this mode from the PC (e.g. an untested model that shares
+   * VID/PIDs with another), so detection never claims it; the page shows a generic name instead.
+   */
+  detectable: z.boolean().default(true),
   /** True for interfaces the app must never send anything to. */
   neverWrite: z.boolean().default(false),
   /** Where the back mode switch sits for this mode (for the art); null = doesn't matter. */
@@ -295,6 +308,8 @@ export const Walkthrough = z.object({
   /** "This didn't work?" — things to try, in order. */
   troubleshoot: z.array(z.string().min(1)).default([]),
   confidence: Confidence,
+  /** Done on a real controller? Untested guides show a "tell us if it works" badge. */
+  verified: Verified.default("untested"),
   sources: Sources,
 });
 export type Walkthrough = z.infer<typeof Walkthrough>;
@@ -323,7 +338,17 @@ export const Profile = z.object({
     tagline: z.string(),
     specDoc: z.string().min(1),
     fccId: z.string().optional(),
+    /** What guides call the status light that `home-ring` light states describe. */
+    statusLightName: z.string().min(1).default("Home ring"),
+    /** Which drawing the art components use. */
+    art: z.enum(["gp100ns", "gp100"]).default("gp100ns"),
+    /** One line under the picker card (e.g. why it's untested). */
+    pickerNote: z.string().optional(),
+    /** The maker's own app, if the manual mentions one. The companion doesn't use it. */
+    officialApp: z.object({ name: z.string().min(1), note: z.string().min(1) }).optional(),
   }),
+  /** Has the profile as a whole been used with a real controller? */
+  verified: Verified.default("untested"),
   connectionModes: z.array(ConnectionMode),
   controls: z.array(Control),
   lightCodes: z.array(LightCode),

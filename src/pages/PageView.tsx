@@ -1,5 +1,8 @@
 import type { Profile } from "../profiles";
-import type { Confidence, PositionGroup } from "../profiles/schema";
+import type { Confidence, PositionGroup, Walkthrough } from "../profiles/schema";
+import { guideCheckUrl } from "../app/report";
+import { useAppVersion } from "../app/version";
+import { openExternal } from "../app/open";
 import type { PageDef } from "./registry";
 import { AboutPage } from "./AboutPage";
 import { TesterPage } from "./Tester";
@@ -81,6 +84,44 @@ export function ConfidenceBadge({ c }: { c: Confidence }) {
   );
 }
 
+/**
+ * Small "untested" marker for a guide. `full` adds the friendly line and a link
+ * to a prefilled GitHub issue (guide, model and app version only).
+ */
+export function VerifiedBadge({ profile, walkthrough: w, full }: { profile: Profile; walkthrough: Walkthrough; full?: boolean }) {
+  const version = useAppVersion();
+  if (w.verified === "hardware-verified") {
+    return (
+      <span className="badge badge-tested" title="Done on a real controller and it worked">
+        Tested on a controller
+      </span>
+    );
+  }
+  if (!full) {
+    return (
+      <span className="badge badge-untested" title="Not yet tried on a real controller">
+        Untested
+      </span>
+    );
+  }
+  const url = guideCheckUrl({ guide: w.title, guideId: w.id, model: profile.model.shortName, appVersion: version ?? "unknown" });
+  return (
+    <span className="untested-note">
+      <span className="badge badge-untested">Untested</span> Untested on a real controller:{" "}
+      <a
+        href={url}
+        onClick={(e) => {
+          e.preventDefault();
+          openExternal(url);
+        }}
+      >
+        tell us if it works
+        <span className="visually-hidden"> (opens a GitHub issue in your browser)</span>
+      </a>
+    </span>
+  );
+}
+
 function WalkthroughList({ profile, page }: Props) {
   const items = profile.walkthroughs.filter((w) => page.categories.includes(w.category));
   return (
@@ -90,7 +131,7 @@ function WalkthroughList({ profile, page }: Props) {
         {items.map((w) => (
           <li key={w.id} className="card">
             <div className="card-title">
-              {w.title} <ConfidenceBadge c={w.confidence} />
+              {w.title} <ConfidenceBadge c={w.confidence} /> <VerifiedBadge profile={profile} walkthrough={w} />
             </div>
             <div className="muted small">
               {w.summary} · {w.steps.length} steps

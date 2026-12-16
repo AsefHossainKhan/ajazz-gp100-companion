@@ -1,29 +1,2723 @@
 {
   "schemaVersion": 1,
   "id": "gp100",
-  "available": false,
+  "available": true,
+  "verified": "untested",
   "model": {
     "name": "AJAZZ GP100",
     "brand": "AJAZZ",
     "shortName": "GP100",
-    "tagline": "2 back paddles, one M key. Coming soon.",
-    "specDoc": "docs/controller-spec-gp100.md"
+    "tagline": "2 back keys (M1, M2) and one M key for every setting",
+    "specDoc": "docs/controller-spec-gp100.md",
+    "statusLightName": "status light",
+    "art": "gp100",
+    "pickerNote": "Nobody here owns one yet: the guides come from the manual. Tell us what works.",
+    "officialApp": {
+      "name": "GameMacro",
+      "note": "the GP100 manual says AJAZZ has a phone app called GameMacro (over Bluetooth), plus PC firmware tools."
+    }
   },
-  "connectionModes": [],
-  "controls": [],
-  "lightCodes": [],
-  "rgbModes": [],
+  "connectionModes": [
+    {
+      "id": "dongle",
+      "label": "2.4 GHz receiver",
+      "transport": "2.4g",
+      "api": "xinput",
+      "howToSelect": "Mode switch on the back to Dongle; with the pad off, hold HOME 3 s (red flashes fast) and the receiver's Pairing button 3 s.",
+      "usb": null,
+      "hostName": "X-INPUT \"XBOX Wireless Controller\" (needs the Xbox 360 driver)",
+      "pairingLight": {
+        "target": "home-ring",
+        "colors": [
+          "red"
+        ],
+        "pattern": "fast-flash",
+        "code": "pair-dongle"
+      },
+      "connectedLight": {
+        "target": "home-ring",
+        "colors": [
+          "red"
+        ],
+        "pattern": "solid",
+        "code": "connected-dongle"
+      },
+      "batteryReadable": "unknown",
+      "detectable": false,
+      "neverWrite": false,
+      "switchPosition": "dongle",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "USB ids not known (nobody has probed a GP100). Probably 045E:028E like the GP100 NS, so the app can't tell the two apart."
+    },
+    {
+      "id": "wired-xinput",
+      "label": "USB-C cable (X-INPUT)",
+      "transport": "usb",
+      "api": "xinput",
+      "howToSelect": "Plug in the USB-C cable. X-INPUT (red) is the default.",
+      "usb": null,
+      "hostName": "\"XBOX Wireless Controller\", X-INPUT",
+      "pairingLight": null,
+      "connectedLight": {
+        "target": "home-ring",
+        "colors": [
+          "red"
+        ],
+        "pattern": "solid",
+        "code": "input-xinput"
+      },
+      "batteryReadable": "unknown",
+      "detectable": false,
+      "neverWrite": false,
+      "switchPosition": null,
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "USB ids not known."
+    },
+    {
+      "id": "wired-ns",
+      "label": "NS input mode",
+      "transport": "usb",
+      "api": "switch-pro",
+      "howToSelect": "Hold − and + for 3 s: X-INPUT (red) → NS (blue).",
+      "usb": null,
+      "pairingLight": null,
+      "connectedLight": {
+        "target": "home-ring",
+        "colors": [
+          "blue"
+        ],
+        "pattern": "solid",
+        "code": "input-ns"
+      },
+      "batteryReadable": "unknown",
+      "detectable": false,
+      "neverWrite": false,
+      "switchPosition": null,
+      "confidence": "L",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "The manual calls it NS mode; how Windows sees it is not known."
+    },
+    {
+      "id": "wired-dinput",
+      "label": "D-INPUT",
+      "transport": "usb",
+      "api": "dinput",
+      "howToSelect": "Hold − and + for 3 s twice: X-INPUT (red) → NS (blue) → D-INPUT (red + blue).",
+      "usb": null,
+      "pairingLight": null,
+      "connectedLight": {
+        "target": "home-ring",
+        "colors": [
+          "red",
+          "blue"
+        ],
+        "pattern": "solid",
+        "code": "input-dinput"
+      },
+      "batteryReadable": "unknown",
+      "detectable": false,
+      "neverWrite": false,
+      "switchPosition": null,
+      "confidence": "L",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "Cycle order as printed (L). USB ids not known."
+    },
+    {
+      "id": "bluetooth",
+      "label": "Bluetooth (PC / phone)",
+      "transport": "bluetooth",
+      "api": "xinput",
+      "howToSelect": "Mode switch to BT; with the pad off, hold HOME 3 s (blue flashes fast); pair \"XBOX Wireless Controller\".",
+      "usb": null,
+      "hostName": "XBOX Wireless Controller",
+      "pairingLight": {
+        "target": "home-ring",
+        "colors": [
+          "blue"
+        ],
+        "pattern": "fast-flash",
+        "code": "pair-bt"
+      },
+      "connectedLight": {
+        "target": "home-ring",
+        "colors": [
+          "blue"
+        ],
+        "pattern": "solid",
+        "code": "connected-bt"
+      },
+      "batteryReadable": "unknown",
+      "detectable": false,
+      "neverWrite": false,
+      "switchPosition": "bt",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "BT 5.3. Whether Windows gives it an XInput slot (like the GP100 NS) is not known."
+    },
+    {
+      "id": "switch",
+      "label": "Nintendo Switch (NS)",
+      "transport": "bluetooth",
+      "api": "switch-pro",
+      "howToSelect": "Mode switch to NS; with the pad off, hold HOME 3 s (white flashes fast); open the Switch's pairing screen.",
+      "usb": null,
+      "hostName": "Pro Controller",
+      "pairingLight": {
+        "target": "home-ring",
+        "colors": [
+          "white"
+        ],
+        "pattern": "fast-flash",
+        "code": "pair-ns"
+      },
+      "connectedLight": {
+        "target": "home-ring",
+        "colors": [
+          "white"
+        ],
+        "pattern": "solid",
+        "code": "connected-ns"
+      },
+      "batteryReadable": "unknown",
+      "detectable": false,
+      "neverWrite": false,
+      "switchPosition": "ns",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "For the Switch, not the PC. Up to 4 pads; the Switch-assigned player light stays on."
+    }
+  ],
+  "controls": [
+    {
+      "id": "ls",
+      "label": "Left stick",
+      "short": "LS",
+      "kind": "stick",
+      "group": "face",
+      "side": "left",
+      "position": "Upper left; click = L3",
+      "xinput": {
+        "type": "stick",
+        "side": "left",
+        "click": "LEFT_THUMB"
+      },
+      "say": "L3 (press the left stick straight down until it clicks)",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "Hall effect."
+    },
+    {
+      "id": "dpad",
+      "label": "D-pad",
+      "short": "D-pad",
+      "kind": "dpad",
+      "group": "face",
+      "side": "left",
+      "position": "Lower left; 8-way cross",
+      "xinput": {
+        "type": "dpad"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100",
+        "AE-GP100"
+      ]
+    },
+    {
+      "id": "rs",
+      "label": "Right stick",
+      "short": "RS",
+      "kind": "stick",
+      "group": "face",
+      "side": "right",
+      "position": "Lower right; click = R3",
+      "xinput": {
+        "type": "stick",
+        "side": "right",
+        "click": "RIGHT_THUMB"
+      },
+      "say": "R3 (press the right stick straight down until it clicks)",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "Hall effect."
+    },
+    {
+      "id": "y",
+      "label": "Y",
+      "short": "Y",
+      "kind": "button",
+      "group": "face",
+      "side": "right",
+      "position": "Upper right diamond, top",
+      "xinput": {
+        "type": "button",
+        "button": "Y"
+      },
+      "nsLabel": "X",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "Caps swap between Xbox and Switch layout (L)."
+    },
+    {
+      "id": "x",
+      "label": "X",
+      "short": "X",
+      "kind": "button",
+      "group": "face",
+      "side": "right",
+      "position": "Upper right diamond, left",
+      "xinput": {
+        "type": "button",
+        "button": "X"
+      },
+      "nsLabel": "Y",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "b",
+      "label": "B",
+      "short": "B",
+      "kind": "button",
+      "group": "face",
+      "side": "right",
+      "position": "Upper right diamond, right",
+      "xinput": {
+        "type": "button",
+        "button": "B"
+      },
+      "nsLabel": "A",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "a",
+      "label": "A",
+      "short": "A",
+      "kind": "button",
+      "group": "face",
+      "side": "right",
+      "position": "Upper right diamond, bottom",
+      "xinput": {
+        "type": "button",
+        "button": "A"
+      },
+      "nsLabel": "B",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "view",
+      "label": "View (−)",
+      "short": "−",
+      "kind": "button",
+      "group": "face",
+      "side": "center",
+      "position": "Top row, left of HOME",
+      "xinput": {
+        "type": "button",
+        "button": "BACK"
+      },
+      "nsLabel": "−",
+      "say": "− (View)",
+      "confidence": "L",
+      "sources": [
+        "M-GP100",
+        "product-photos"
+      ]
+    },
+    {
+      "id": "home",
+      "label": "HOME",
+      "short": "HOME",
+      "kind": "button",
+      "group": "face",
+      "side": "center",
+      "position": "Top row, middle (power and pairing)",
+      "xinput": {
+        "type": "button",
+        "button": "GUIDE"
+      },
+      "nsLabel": "HOME",
+      "confidence": "L",
+      "sources": [
+        "M-GP100",
+        "product-photos"
+      ],
+      "note": "Probably sent as the Xbox Guide button, like the GP100 NS (L)."
+    },
+    {
+      "id": "menu",
+      "label": "Menu (+)",
+      "short": "+",
+      "kind": "button",
+      "group": "face",
+      "side": "center",
+      "position": "Top row, right of HOME",
+      "xinput": {
+        "type": "button",
+        "button": "START"
+      },
+      "nsLabel": "+",
+      "say": "+ (Menu)",
+      "confidence": "L",
+      "sources": [
+        "M-GP100",
+        "product-photos"
+      ]
+    },
+    {
+      "id": "m",
+      "label": "M key",
+      "short": "M",
+      "kind": "button",
+      "group": "face",
+      "side": "center",
+      "position": "Small round key low in the centre, below the status lights",
+      "xinput": null,
+      "confidence": "G",
+      "sources": [
+        "M-GP100",
+        "product-photos"
+      ],
+      "note": "Controller-internal: turbo, vibration, RGB, back keys. On a Switch, pressing it twice takes a screenshot. Position from product photos (G)."
+    },
+    {
+      "id": "status-lights",
+      "label": "Status lights",
+      "short": "LED",
+      "kind": "light",
+      "group": "face",
+      "side": "center",
+      "position": "Small lights between the D-pad and the right stick",
+      "xinput": null,
+      "confidence": "G",
+      "sources": [
+        "M-GP100",
+        "product-photos"
+      ],
+      "note": "Manual: four status lights (red, white, green, blue). Position from product photos (G)."
+    },
+    {
+      "id": "rgb-strips",
+      "label": "RGB light strips",
+      "short": "RGB",
+      "kind": "light",
+      "group": "face",
+      "side": "center",
+      "position": "Both grips, 4 RGB LEDs per side",
+      "xinput": null,
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "lb",
+      "label": "Left bumper",
+      "short": "LB",
+      "kind": "button",
+      "group": "top",
+      "side": "left",
+      "position": "Top edge, left bumper (L1)",
+      "xinput": {
+        "type": "button",
+        "button": "LEFT_SHOULDER"
+      },
+      "nsLabel": "L",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "rb",
+      "label": "Right bumper",
+      "short": "RB",
+      "kind": "button",
+      "group": "top",
+      "side": "right",
+      "position": "Top edge, right bumper (R1)",
+      "xinput": {
+        "type": "button",
+        "button": "RIGHT_SHOULDER"
+      },
+      "nsLabel": "R",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "lt",
+      "label": "Left trigger",
+      "short": "LT",
+      "kind": "trigger",
+      "group": "top",
+      "side": "left",
+      "position": "Top edge, left trigger (ZL)",
+      "xinput": {
+        "type": "trigger",
+        "side": "left"
+      },
+      "nsLabel": "ZL",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "rt",
+      "label": "Right trigger",
+      "short": "RT",
+      "kind": "trigger",
+      "group": "top",
+      "side": "right",
+      "position": "Top edge, right trigger (ZR)",
+      "xinput": {
+        "type": "trigger",
+        "side": "right"
+      },
+      "nsLabel": "ZR",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "trigger-stop-left",
+      "label": "Left trigger switch",
+      "short": "L stop",
+      "kind": "switch",
+      "group": "underside",
+      "side": "left",
+      "position": "Upper back: long travel (analog 1–255) / short travel (instant 255)",
+      "xinput": null,
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "trigger-stop-right",
+      "label": "Right trigger switch",
+      "short": "R stop",
+      "kind": "switch",
+      "group": "underside",
+      "side": "right",
+      "position": "Upper back: long travel (analog 1–255) / short travel (instant 255)",
+      "xinput": null,
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "m1",
+      "label": "Back key M1",
+      "short": "M1",
+      "kind": "paddle",
+      "group": "underside",
+      "side": "left",
+      "position": "Back of the left grip",
+      "xinput": {
+        "type": "programmable"
+      },
+      "paddle": {
+        "hand": "left",
+        "placement": "outer"
+      },
+      "confidence": "L",
+      "sources": [
+        "M-GP100",
+        "product-photos"
+      ],
+      "note": "Side from a labelled product photo (L)."
+    },
+    {
+      "id": "m2",
+      "label": "Back key M2",
+      "short": "M2",
+      "kind": "paddle",
+      "group": "underside",
+      "side": "right",
+      "position": "Back of the right grip",
+      "xinput": {
+        "type": "programmable"
+      },
+      "paddle": {
+        "hand": "right",
+        "placement": "outer"
+      },
+      "confidence": "L",
+      "sources": [
+        "M-GP100",
+        "product-photos"
+      ]
+    },
+    {
+      "id": "mode-switch",
+      "label": "Mode switch",
+      "short": "Mode",
+      "kind": "switch",
+      "group": "underside",
+      "side": "center",
+      "position": "Centre of the back: NS / BT / Dongle",
+      "xinput": null,
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "The order of the positions is not known; the art shows NS · BT · Dongle."
+    },
+    {
+      "id": "reset-hole",
+      "label": "Reset hole",
+      "short": "Reset",
+      "kind": "hole",
+      "group": "underside",
+      "side": "center",
+      "position": "Pinhole on the back (probably just below the mode switch)",
+      "xinput": null,
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "Exists per the manual; position from product photos (G)."
+    }
+  ],
+  "lightCodes": [
+    {
+      "id": "pair-ns",
+      "meaning": "Pairing in NS (Switch) mode",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "white"
+        ],
+        "pattern": "fast-flash"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "connected-ns",
+      "meaning": "Connected to a Switch (player light stays on)",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "white"
+        ],
+        "pattern": "solid"
+      },
+      "confidence": "L",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "The Switch picks which player light."
+    },
+    {
+      "id": "pair-bt",
+      "meaning": "Pairing in BT mode",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "blue"
+        ],
+        "pattern": "fast-flash"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "connected-bt",
+      "meaning": "Connected over Bluetooth",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "blue"
+        ],
+        "pattern": "solid"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "pair-dongle",
+      "meaning": "Pairing with the 2.4G receiver",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "red"
+        ],
+        "pattern": "fast-flash"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "connected-dongle",
+      "meaning": "Connected to the receiver",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "red"
+        ],
+        "pattern": "solid"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "dongle-pairing",
+      "meaning": "Receiver pairing (receiver's own light)",
+      "light": {
+        "target": "dongle",
+        "colors": [
+          "green"
+        ],
+        "pattern": "flash"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "input-xinput",
+      "meaning": "Input mode X-INPUT",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "red"
+        ],
+        "pattern": "solid"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "input-ns",
+      "meaning": "Input mode NS",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "blue"
+        ],
+        "pattern": "solid"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "input-dinput",
+      "meaning": "Input mode D-INPUT",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "red",
+          "blue"
+        ],
+        "pattern": "solid"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "charging",
+      "meaning": "Charging while off",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "red"
+        ],
+        "pattern": "solid"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "charging-connected",
+      "meaning": "Charging while connected",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "red"
+        ],
+        "pattern": "slow-flash"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "charged",
+      "meaning": "Fully charged",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "red"
+        ],
+        "pattern": "off"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "low-battery",
+      "meaning": "Low battery (under 3.5 V)",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "red"
+        ],
+        "pattern": "fast-flash"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "waking",
+      "meaning": "Waking / reconnecting",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "white",
+          "green"
+        ],
+        "pattern": "flow"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "paddle-recording",
+      "meaning": "Recording a back key",
+      "light": {
+        "target": "grip-rgb",
+        "colors": [
+          "white"
+        ],
+        "pattern": "slow-flash"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ],
+      "note": "Manual: the left RGB flashes white slowly."
+    },
+    {
+      "id": "paddle-saved",
+      "meaning": "Back key saved",
+      "light": {
+        "target": "grip-rgb",
+        "colors": [
+          "current-rgb"
+        ],
+        "pattern": "flash-once"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "calibrating",
+      "meaning": "Calibrating sticks and triggers",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "red",
+          "green"
+        ],
+        "pattern": "alternate"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "calibrating-gyro",
+      "meaning": "Calibrating the motion sensor",
+      "light": {
+        "target": "home-ring",
+        "colors": [
+          "blue"
+        ],
+        "pattern": "flash"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "lock",
+      "meaning": "Entering lock mode",
+      "light": {
+        "target": "all",
+        "colors": [
+          "current-rgb"
+        ],
+        "pattern": "all-flash-then-off"
+      },
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    }
+  ],
+  "rgbModes": [
+    {
+      "index": 1,
+      "label": "Rainbow",
+      "colorSelectable": false,
+      "isDefault": true,
+      "confidence": "C"
+    },
+    {
+      "index": 2,
+      "label": "Lightning",
+      "colorSelectable": true,
+      "isDefault": false,
+      "confidence": "C"
+    },
+    {
+      "index": 3,
+      "label": "Multi-colour cycling breathing",
+      "colorSelectable": false,
+      "isDefault": false,
+      "confidence": "C"
+    },
+    {
+      "index": 4,
+      "label": "Single colour",
+      "colorSelectable": true,
+      "isDefault": false,
+      "confidence": "C"
+    }
+  ],
   "battery": {
     "capacityMah": 800,
-    "useTimeHours": [6, 8],
+    "useTimeHours": [
+      6,
+      8
+    ],
     "chargeTimeHours": 3,
     "autoSleepMinutes": 5,
     "pairingTimeoutSeconds": 60,
-    "facts": []
+    "facts": [
+      {
+        "id": "capacity",
+        "label": "Battery",
+        "value": "800 mAh",
+        "confidence": "C",
+        "sources": [
+          "M-GP100",
+          "AE-GP100"
+        ]
+      },
+      {
+        "id": "charging",
+        "label": "Charging",
+        "value": "5 V, 390 mA, about 3 h",
+        "confidence": "C",
+        "sources": [
+          "M-GP100"
+        ]
+      },
+      {
+        "id": "operating-current",
+        "label": "Operating current",
+        "value": "290 mA max (motors and RGB at maximum)",
+        "confidence": "C",
+        "sources": [
+          "M-GP100"
+        ]
+      },
+      {
+        "id": "use-time",
+        "label": "Use time",
+        "value": "About 6–8 h",
+        "confidence": "C",
+        "sources": [
+          "M-GP100"
+        ]
+      },
+      {
+        "id": "range",
+        "label": "Wireless range",
+        "value": "10 m",
+        "confidence": "C",
+        "sources": [
+          "M-GP100"
+        ]
+      },
+      {
+        "id": "sleep-current",
+        "label": "Sleep current",
+        "value": "Under 20 µA; pairing under 45 mA",
+        "confidence": "C",
+        "sources": [
+          "M-GP100"
+        ]
+      },
+      {
+        "id": "auto-sleep",
+        "label": "Auto sleep",
+        "value": "5 min without input; 60 s if pairing doesn't finish",
+        "confidence": "C",
+        "sources": [
+          "M-GP100"
+        ]
+      },
+      {
+        "id": "charging-ways",
+        "label": "Charging options",
+        "value": "USB-C, or a charging dock (the GP100 Set); also in a Switch dock",
+        "confidence": "C",
+        "sources": [
+          "M-GP100",
+          "SHOP"
+        ]
+      }
+    ]
   },
-  "hardwareFacts": [],
-  "walkthroughs": [],
-  "dangerousCombos": [],
-  "openQuestions": [{ "id": "stub", "text": "Stub: filled in PLAN step 7 from docs/controller-spec-gp100.md." }],
-  "sources": {}
+  "hardwareFacts": [
+    {
+      "id": "buttons",
+      "label": "Buttons",
+      "value": "18 functional buttons plus the M1 and M2 back keys",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "polling",
+      "label": "Polling rate",
+      "value": "1000 Hz wired and 2.4G; Bluetooth 5.3",
+      "confidence": "C",
+      "sources": [
+        "AE-GP100"
+      ]
+    },
+    {
+      "id": "rgb",
+      "label": "RGB",
+      "value": "Both grips, 4 × 1615 RGB LEDs per side",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "trigger-switches",
+      "label": "Trigger switches",
+      "value": "Long travel (analog) / short travel (instant full), with vibration feedback on the trigger",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "abxy",
+      "label": "Face buttons",
+      "value": "Swappable ABXY caps (Xbox ↔ Switch layout) and an AB/XY swap",
+      "confidence": "L",
+      "sources": [
+        "AE-GP100"
+      ]
+    },
+    {
+      "id": "screenshot",
+      "label": "Screenshot on a Switch",
+      "value": "Press M twice",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "official-app",
+      "label": "Official app",
+      "value": "GameMacro phone app (Bluetooth), per the manual. Not used by this app.",
+      "confidence": "C",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "size",
+      "label": "Size / weight",
+      "value": "156 × 106 × 59 mm, 256 g",
+      "confidence": "L",
+      "sources": [
+        "AE-GP100"
+      ]
+    }
+  ],
+  "walkthroughs": [
+    {
+      "id": "paddle-map",
+      "title": "Put a button on a back key",
+      "category": "paddles",
+      "summary": "Make M1 or M2 work like one of the normal buttons, e.g. M1 = A.",
+      "requires": "connected",
+      "variables": {
+        "paddle": {
+          "label": "Back key",
+          "options": [
+            "m1",
+            "m2"
+          ]
+        },
+        "target": {
+          "label": "Button",
+          "options": [
+            "a",
+            "b",
+            "x",
+            "y",
+            "lb",
+            "rb",
+            "lt",
+            "rt",
+            "view",
+            "menu"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": null,
+          "text": "Turn the controller on and connect it (NS, BT or receiver). The app should say it's connected.",
+          "action": "prepare",
+          "durationMs": 2500,
+          "confidence": "C",
+          "warning": "On a PC, HOME is probably also the Xbox Guide button, so Steam or the Xbox Game Bar may pop up. That's harmless: just close it.",
+          "verify": {
+            "type": "connection",
+            "state": "connected",
+            "hint": "Press HOME to wake the controller. If it still doesn't show up, open Modes & Pairing."
+          }
+        },
+        {
+          "highlight": [
+            "m",
+            "{paddle}"
+          ],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "white"
+            ],
+            "pattern": "slow-flash",
+            "code": "paddle-recording"
+          },
+          "text": "Hold M and {paddle} together until the left grip lights flash white slowly.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "white"
+            ],
+            "pattern": "slow-flash",
+            "code": "paddle-recording"
+          },
+          "text": "Let go. It's recording now.",
+          "action": "observe",
+          "durationMs": 2000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "{target}"
+          ],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "white"
+            ],
+            "pattern": "slow-flash",
+            "code": "paddle-recording"
+          },
+          "text": "Press {target} once, then let go.",
+          "action": "press",
+          "durationMs": 3000,
+          "confidence": "C",
+          "verify": {
+            "type": "press",
+            "control": "{target}",
+            "required": false,
+            "timeoutMs": 15000,
+            "hint": "The PC didn't see it, which can be normal while recording. Carry on."
+          }
+        },
+        {
+          "highlight": [
+            "{paddle}"
+          ],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "current-rgb"
+            ],
+            "pattern": "flash-once",
+            "code": "paddle-saved"
+          },
+          "text": "Press {paddle} again to save. The grip lights flash once.",
+          "action": "press",
+          "durationMs": 2500,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "{paddle}"
+          ],
+          "light": null,
+          "text": "Test it: press only {paddle}. The app should see {target}.",
+          "action": "press",
+          "durationMs": 3000,
+          "confidence": "C",
+          "verify": {
+            "type": "press",
+            "control": "{target}",
+            "timeoutMs": 20000,
+            "hint": "Nothing arrived. Start again from step 2: hold M and {paddle} until the left lights flash white."
+          }
+        },
+        {
+          "highlight": [
+            "{paddle}"
+          ],
+          "light": null,
+          "text": "Last check: hold {paddle} down for 2 seconds, then let go. The app shows whether {target} stays down the whole time.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "G",
+          "verify": {
+            "type": "hold",
+            "control": "{target}",
+            "holdMs": 2000
+          }
+        }
+      ],
+      "result": "{paddle} works like {target}. It survives power-off; a reset clears it.",
+      "troubleshoot": [
+        "Connect the controller first (NS, BT or receiver); mapping doesn't start while it's asleep.",
+        "Hold M and the back key until the left grip lights flash white slowly.",
+        "Only the D-pad, A/B/X/Y, LB/RB, LT/RT, −/+ and stick directions can go on a back key.",
+        "Still stuck: use the reset hole and start over (this clears both back keys)."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "paddle-record",
+      "title": "Record a sequence (macro)",
+      "category": "paddles",
+      "summary": "Make a back key play back up to 16 inputs, with the timing you used.",
+      "requires": "connected",
+      "variables": {
+        "paddle": {
+          "label": "Back key",
+          "options": [
+            "m1",
+            "m2"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": null,
+          "text": "Turn the controller on and connect it.",
+          "action": "prepare",
+          "durationMs": 2000,
+          "warning": "On a PC, HOME is probably also the Xbox Guide button, so Steam or the Xbox Game Bar may pop up. That's harmless: just close it.",
+          "verify": {
+            "type": "connection",
+            "state": "connected",
+            "hint": "Press HOME to wake the controller."
+          }
+        },
+        {
+          "highlight": [
+            "m",
+            "{paddle}"
+          ],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "white"
+            ],
+            "pattern": "slow-flash",
+            "code": "paddle-recording"
+          },
+          "text": "Hold M and {paddle} together until the left grip lights flash white slowly.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "white"
+            ],
+            "pattern": "slow-flash",
+            "code": "paddle-recording"
+          },
+          "text": "Press your buttons in order (up to 16). D-pad, A/B/X/Y, LB/RB, LT/RT, −/+ and stick directions work. The pauses between presses are kept.",
+          "action": "press",
+          "durationMs": 5000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "{paddle}"
+          ],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "current-rgb"
+            ],
+            "pattern": "flash-once",
+            "code": "paddle-saved"
+          },
+          "text": "Press {paddle} again to save. The grip lights flash once.",
+          "action": "press",
+          "durationMs": 2500,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "{paddle}"
+          ],
+          "light": null,
+          "text": "Test it: press {paddle}. The app shows what arrives.",
+          "action": "press",
+          "durationMs": 3000,
+          "verify": {
+            "type": "press",
+            "control": "any",
+            "timeoutMs": 20000,
+            "hint": "Nothing arrived. Start again from step 2."
+          }
+        }
+      ],
+      "result": "{paddle} plays your sequence back with its original timing.",
+      "troubleshoot": [
+        "Keep it to 16 inputs or fewer.",
+        "If playback is too slow, record again with shorter pauses: the timing is copied exactly."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "paddle-clear",
+      "title": "Clear a back key",
+      "category": "paddles",
+      "summary": "Make a back key send nothing again. The manual's text here is garbled, so this is our best reading.",
+      "requires": "connected",
+      "variables": {
+        "paddle": {
+          "label": "Back key",
+          "options": [
+            "m1",
+            "m2"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "highlight": [
+            "m",
+            "{paddle}"
+          ],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "white"
+            ],
+            "pattern": "slow-flash",
+            "code": "paddle-recording"
+          },
+          "text": "Hold M and {paddle} together until the left grip lights flash white slowly.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "L"
+        },
+        {
+          "highlight": [
+            "{paddle}"
+          ],
+          "light": null,
+          "text": "Don't press anything else. Press {paddle} again to save it empty.",
+          "action": "press",
+          "durationMs": 2500,
+          "confidence": "L"
+        },
+        {
+          "highlight": [
+            "{paddle}"
+          ],
+          "light": null,
+          "text": "Check: press {paddle} a few times. Nothing should arrive.",
+          "action": "press",
+          "durationMs": 3000,
+          "verify": {
+            "type": "quiet",
+            "windowMs": 5000,
+            "hint": "Something still arrives. Try again, or use the reset hole (it clears both back keys)."
+          }
+        }
+      ],
+      "result": "{paddle} sends nothing.",
+      "openQuestion": "The manual's clear step is garbled.",
+      "troubleshoot": [
+        "Press nothing between the two steps.",
+        "The reset hole clears both back keys (and rapid fire, RGB and vibration)."
+      ],
+      "confidence": "L",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "turbo-set",
+      "title": "Turn on rapid fire for a button",
+      "category": "turbo",
+      "summary": "Rapid fire works on A, B, X, Y, LB, RB, LT and RT.",
+      "requires": "connected",
+      "variables": {
+        "button": {
+          "label": "Button",
+          "options": [
+            "a",
+            "b",
+            "x",
+            "y",
+            "lb",
+            "rb",
+            "lt",
+            "rt"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "highlight": [
+            "m"
+          ],
+          "light": null,
+          "text": "Hold M.",
+          "action": "hold",
+          "durationMs": 1500,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "m",
+            "{button}"
+          ],
+          "light": null,
+          "text": "Keep holding M and press {button}.",
+          "action": "press",
+          "durationMs": 1500,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "{button}"
+          ],
+          "light": null,
+          "text": "Let go of both. Now hold {button} for 2 seconds: the app counts how often it fires.",
+          "action": "hold",
+          "durationMs": 3000,
+          "verify": {
+            "type": "repeat",
+            "control": "{button}",
+            "windowMs": 2000,
+            "expect": "repeat",
+            "hint": "It pressed only once. Do it again: hold M first, then press {button}."
+          }
+        }
+      ],
+      "result": "{button} repeats while you hold it.",
+      "troubleshoot": [
+        "Hold M first, then press the button, then let go of both.",
+        "Don't hold M for 5 seconds: that cancels rapid fire on every button.",
+        "Doing it again moves on: manual → auto → off."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "turbo-cycle",
+      "title": "Switch rapid-fire type",
+      "category": "turbo",
+      "summary": "Each M + button moves one step: manual rapid fire → auto rapid fire → off.",
+      "requires": "connected",
+      "variables": {
+        "button": {
+          "label": "Button",
+          "options": [
+            "a",
+            "b",
+            "x",
+            "y",
+            "lb",
+            "rb",
+            "lt",
+            "rt"
+          ]
+        }
+      },
+      "steps": [
+        {
+          "highlight": [
+            "m",
+            "{button}"
+          ],
+          "light": null,
+          "text": "Hold M and press {button} once: manual rapid fire (repeats while you hold {button}).",
+          "action": "press",
+          "durationMs": 2500,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "m",
+            "{button}"
+          ],
+          "light": null,
+          "text": "Again: auto rapid fire (keeps firing by itself).",
+          "action": "press",
+          "durationMs": 2500,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "m",
+            "{button}"
+          ],
+          "light": null,
+          "text": "Again: back to a normal single press.",
+          "action": "press",
+          "durationMs": 2500,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "{button}"
+          ],
+          "light": null,
+          "text": "Check: hold {button} for 2 seconds. It should press once only.",
+          "action": "hold",
+          "durationMs": 3000,
+          "verify": {
+            "type": "repeat",
+            "control": "{button}",
+            "windowMs": 2000,
+            "expect": "single",
+            "hint": "It still repeats. Do M + {button} once more."
+          }
+        }
+      ],
+      "result": "{button} is back to normal.",
+      "troubleshoot": [
+        "Count the steps: manual → auto → off, then it starts again."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "turbo-rate",
+      "title": "Change rapid-fire speed",
+      "category": "turbo",
+      "summary": "Three speeds: fast, medium (default), slow.",
+      "requires": "connected",
+      "steps": [
+        {
+          "highlight": [
+            "m",
+            "rs"
+          ],
+          "light": null,
+          "text": "Hold M and push the right stick up: the speed moves one step.",
+          "action": "tilt",
+          "direction": "up",
+          "durationMs": 2000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "m",
+            "rs"
+          ],
+          "light": null,
+          "text": "Or hold M and push the right stick down: it moves one step the other way.",
+          "action": "tilt",
+          "direction": "down",
+          "durationMs": 2000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [],
+          "light": null,
+          "text": "Hold a rapid-fire button for 2 seconds to measure the new speed.",
+          "action": "hold",
+          "durationMs": 3000,
+          "verify": {
+            "type": "repeat",
+            "control": "any",
+            "windowMs": 2000,
+            "expect": "repeat",
+            "hint": "No repeats seen. Set rapid fire on a button first."
+          }
+        }
+      ],
+      "result": "Rapid fire uses the new speed.",
+      "levels": [
+        "fast",
+        "medium",
+        "slow"
+      ],
+      "defaultLevel": "medium",
+      "openQuestion": "The manual doesn't say which way is faster.",
+      "troubleshoot": [
+        "Rapid fire must be on for at least one button to see the speed.",
+        "Compare the app's presses-per-second count before and after."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "turbo-clear-all",
+      "title": "Cancel all rapid fire",
+      "category": "turbo",
+      "summary": "Turns rapid fire off on every button at once.",
+      "requires": "connected",
+      "steps": [
+        {
+          "highlight": [
+            "m"
+          ],
+          "light": null,
+          "text": "Hold M for 5 seconds.",
+          "action": "hold",
+          "durationMs": 5000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [],
+          "light": null,
+          "text": "Check: hold a button that had rapid fire. It should press once only.",
+          "action": "hold",
+          "durationMs": 3000,
+          "verify": {
+            "type": "repeat",
+            "control": "any",
+            "windowMs": 2000,
+            "expect": "single",
+            "hint": "Still repeating. Hold M for a full 5 seconds."
+          }
+        }
+      ],
+      "result": "No button has rapid fire.",
+      "troubleshoot": [
+        "Hold M alone, for a full 5 seconds."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "vibration-level",
+      "title": "Change vibration strength",
+      "category": "vibration",
+      "summary": "Four levels: 100%, 60% (default), 30%, off.",
+      "requires": "connected",
+      "steps": [
+        {
+          "highlight": [
+            "m",
+            "ls"
+          ],
+          "light": null,
+          "text": "Hold M and push the left stick up: the strength moves one step.",
+          "action": "tilt",
+          "direction": "up",
+          "durationMs": 2000,
+          "confidence": "C",
+          "warning": "Let go of M within 5 seconds: holding it 5 s cancels all rapid fire."
+        },
+        {
+          "highlight": [
+            "m",
+            "ls"
+          ],
+          "light": null,
+          "text": "Or hold M and push the left stick down: it moves one step the other way.",
+          "action": "tilt",
+          "direction": "down",
+          "durationMs": 2000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [],
+          "light": null,
+          "text": "Test it with the rumble buttons.",
+          "action": "observe",
+          "durationMs": 3000,
+          "verify": {
+            "type": "rumble"
+          }
+        }
+      ],
+      "result": "Rumble uses the new strength.",
+      "levels": [
+        "100%",
+        "60%",
+        "30%",
+        "0%"
+      ],
+      "defaultLevel": "60%",
+      "openQuestion": "The manual doesn't say which way is stronger.",
+      "troubleshoot": [
+        "Let go of M within 5 seconds.",
+        "On a Switch, use the Switch's own vibration setting instead."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "rgb-mode",
+      "title": "Change the RGB effect",
+      "category": "lighting",
+      "summary": "Rainbow, Lightning, multi-colour breathing, single colour.",
+      "requires": "connected",
+      "steps": [
+        {
+          "highlight": [
+            "m",
+            "rs"
+          ],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "rainbow"
+            ],
+            "pattern": "cycling"
+          },
+          "text": "Hold M and tap R3 (press the right stick in).",
+          "action": "press",
+          "durationMs": 2000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "m",
+            "rs"
+          ],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "red",
+              "blue"
+            ],
+            "pattern": "breathing"
+          },
+          "text": "Each M + R3 moves to the next effect, 4 in a loop.",
+          "action": "press",
+          "durationMs": 2500,
+          "confidence": "C"
+        }
+      ],
+      "result": "The grips show the next effect.",
+      "troubleshoot": [
+        "A tap: holding M + R3 for 5 s turns the lights off instead.",
+        "It can't be changed while the controller sits on the dock."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "rgb-color",
+      "title": "Change the RGB colour",
+      "category": "lighting",
+      "summary": "In Lightning and single-colour modes, L3 + R3 changes the colour.",
+      "requires": "connected",
+      "steps": [
+        {
+          "highlight": [
+            "m",
+            "rs"
+          ],
+          "light": null,
+          "text": "Pick effect 2 (Lightning) or 4 (single colour) first, with M + R3.",
+          "action": "press",
+          "durationMs": 2500,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "ls",
+            "rs"
+          ],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "green"
+            ],
+            "pattern": "solid"
+          },
+          "text": "Press L3 and R3 together (both sticks in). The colour changes.",
+          "action": "press",
+          "durationMs": 2500,
+          "confidence": "C"
+        }
+      ],
+      "result": "The grips use the new colour.",
+      "troubleshoot": [
+        "Rainbow and multi-colour breathing have no colour to pick."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "rgb-brightness",
+      "title": "Change RGB brightness",
+      "category": "lighting",
+      "summary": "Four levels: 25%, 50%, 75%, 100%.",
+      "requires": "connected",
+      "steps": [
+        {
+          "highlight": [
+            "m",
+            "ls"
+          ],
+          "light": null,
+          "text": "Hold M and push the left stick left: brighter (as the manual prints it).",
+          "action": "tilt",
+          "direction": "left",
+          "durationMs": 2000,
+          "confidence": "G"
+        },
+        {
+          "highlight": [
+            "m",
+            "ls"
+          ],
+          "light": null,
+          "text": "Hold M and push the left stick right: dimmer.",
+          "action": "tilt",
+          "direction": "right",
+          "durationMs": 2000,
+          "confidence": "G"
+        }
+      ],
+      "result": "The grips are brighter or dimmer.",
+      "levels": [
+        "25%",
+        "50%",
+        "75%",
+        "100%"
+      ],
+      "openQuestion": "The GP100 manual has the directions the other way round from the GP100 NS manual.",
+      "troubleshoot": [
+        "If left made it dimmer, the manual has it backwards: just use the other way."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "rgb-off",
+      "title": "Turn the RGB lights off or on",
+      "category": "lighting",
+      "summary": "Saves battery. Stays off after power-off.",
+      "requires": "connected",
+      "steps": [
+        {
+          "highlight": [
+            "m",
+            "rs"
+          ],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "current-rgb"
+            ],
+            "pattern": "off"
+          },
+          "text": "Hold M and R3 (press the right stick in) for 5 seconds.",
+          "action": "hold",
+          "durationMs": 5000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "m",
+            "rs"
+          ],
+          "light": {
+            "target": "grip-rgb",
+            "colors": [
+              "rainbow"
+            ],
+            "pattern": "cycling"
+          },
+          "text": "Do the same again to turn them back on.",
+          "action": "hold",
+          "durationMs": 5000,
+          "confidence": "C"
+        }
+      ],
+      "result": "The grip lights are off (or back on).",
+      "troubleshoot": [
+        "Hold for the full 5 seconds; a tap changes the effect instead."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "pair-dongle",
+      "title": "Pair with the 2.4G receiver",
+      "category": "modes",
+      "summary": "Best for PC. Shows up as an Xbox controller (X-INPUT).",
+      "requires": "asleep",
+      "steps": [
+        {
+          "highlight": [
+            "mode-switch"
+          ],
+          "light": null,
+          "text": "Slide the mode switch on the back to Dongle.",
+          "action": "prepare",
+          "durationMs": 2500,
+          "switchTo": "dongle",
+          "confidence": "C"
+        },
+        {
+          "highlight": [],
+          "light": null,
+          "text": "Plug the receiver into the PC.",
+          "action": "prepare",
+          "durationMs": 2000
+        },
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "red"
+            ],
+            "pattern": "fast-flash",
+            "code": "pair-dongle"
+          },
+          "text": "With the controller off, hold HOME for 3 seconds. The status light flashes red fast.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "C",
+          "warning": "On a PC, HOME is probably also the Xbox Guide button, so Steam or the Xbox Game Bar may pop up. That's harmless: just close it."
+        },
+        {
+          "highlight": [],
+          "light": {
+            "target": "dongle",
+            "colors": [
+              "green"
+            ],
+            "pattern": "flash",
+            "code": "dongle-pairing"
+          },
+          "text": "Hold the receiver's Pairing button for 3 seconds. Its light flashes green.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "red"
+            ],
+            "pattern": "solid",
+            "code": "connected-dongle"
+          },
+          "text": "Linked: the receiver stays green and the controller's light stays red.",
+          "action": "observe",
+          "durationMs": 2500,
+          "confidence": "C",
+          "verify": {
+            "type": "connection",
+            "state": "connected",
+            "hint": "Not seen yet. Hold HOME 3 s and the receiver's button 3 s again, close together."
+          }
+        }
+      ],
+      "result": "Connected over 2.4 GHz.",
+      "warning": "If nothing pairs within 60 s, the controller goes to sleep.",
+      "troubleshoot": [
+        "Try another USB port, straight on the PC rather than a hub.",
+        "Windows needs its Xbox 360 controller driver (normally built in)."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "pair-bluetooth",
+      "title": "Pair over Bluetooth",
+      "category": "modes",
+      "summary": "For a PC or phone without the receiver.",
+      "requires": "asleep",
+      "steps": [
+        {
+          "highlight": [
+            "mode-switch"
+          ],
+          "light": null,
+          "text": "Slide the mode switch to BT.",
+          "action": "prepare",
+          "durationMs": 2500,
+          "switchTo": "bt",
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "blue"
+            ],
+            "pattern": "fast-flash",
+            "code": "pair-bt"
+          },
+          "text": "With the controller off, hold HOME for 3 seconds. The status light flashes blue fast.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "C",
+          "warning": "On a PC, HOME is probably also the Xbox Guide button, so Steam or the Xbox Game Bar may pop up. That's harmless: just close it."
+        },
+        {
+          "highlight": [],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "blue"
+            ],
+            "pattern": "fast-flash",
+            "code": "pair-bt"
+          },
+          "text": "On the PC: Settings → Bluetooth & devices → Add device → Bluetooth, and pick \"XBOX Wireless Controller\".",
+          "action": "prepare",
+          "durationMs": 4000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "blue"
+            ],
+            "pattern": "solid",
+            "code": "connected-bt"
+          },
+          "text": "Paired: the light stays blue.",
+          "action": "observe",
+          "durationMs": 2500,
+          "confidence": "C",
+          "verify": {
+            "type": "connection",
+            "state": "connected",
+            "hint": "If Windows paired it but the app sees nothing, it may not get an XInput slot over Bluetooth. Tell us!"
+          }
+        }
+      ],
+      "result": "Connected over Bluetooth.",
+      "troubleshoot": [
+        "If an old pairing exists, remove it in Windows first.",
+        "Pairing times out after 60 s: start again with HOME 3 s."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "pair-switch",
+      "title": "Pair with a Nintendo Switch",
+      "category": "modes",
+      "summary": "Up to 4 controllers. Not for the PC.",
+      "requires": "asleep",
+      "steps": [
+        {
+          "highlight": [
+            "mode-switch"
+          ],
+          "light": null,
+          "text": "Slide the mode switch to NS.",
+          "action": "prepare",
+          "durationMs": 2500,
+          "switchTo": "ns",
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "white"
+            ],
+            "pattern": "fast-flash",
+            "code": "pair-ns"
+          },
+          "text": "With the controller off, hold HOME for 3 seconds. The light flashes white fast.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "white"
+            ],
+            "pattern": "fast-flash",
+            "code": "pair-ns"
+          },
+          "text": "On the Switch, open Controllers → Change Grip/Order.",
+          "action": "prepare",
+          "durationMs": 3500,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "white"
+            ],
+            "pattern": "solid",
+            "code": "connected-ns"
+          },
+          "text": "Paired: the player light the Switch picks stays on.",
+          "action": "observe",
+          "durationMs": 2500,
+          "confidence": "L"
+        }
+      ],
+      "result": "Connected to the Switch. Press M twice for a screenshot.",
+      "troubleshoot": [
+        "Or plug the cable into the Switch, press a key, then unplug: it reconnects over Bluetooth."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "wired-input-mode",
+      "title": "Switch input mode (X-INPUT / NS / D-INPUT)",
+      "category": "modes",
+      "summary": "Red = X-INPUT, blue = NS, red + blue = D-INPUT. Works wired and wireless.",
+      "requires": "connected",
+      "steps": [
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "red"
+            ],
+            "pattern": "solid",
+            "code": "input-xinput"
+          },
+          "text": "Connected in X-INPUT, the default: the light is red.",
+          "action": "prepare",
+          "durationMs": 2500,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "view",
+            "menu"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "blue"
+            ],
+            "pattern": "solid",
+            "code": "input-ns"
+          },
+          "text": "Hold − and + for 3 seconds. The light turns blue: NS mode.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "L"
+        },
+        {
+          "highlight": [
+            "view",
+            "menu"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "red",
+              "blue"
+            ],
+            "pattern": "solid",
+            "code": "input-dinput"
+          },
+          "text": "Again: hold − and + for 3 seconds. Red and blue: D-INPUT.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "L"
+        },
+        {
+          "highlight": [
+            "view",
+            "menu"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "red"
+            ],
+            "pattern": "solid",
+            "code": "input-xinput"
+          },
+          "text": "Once more to go back to red (X-INPUT), the mode most PC games and this app want.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "L",
+          "verify": {
+            "type": "connection",
+            "state": "connected",
+            "hint": "The app reads X-INPUT only. Keep cycling until the light is red."
+          }
+        }
+      ],
+      "result": "The controller uses the chosen input mode.",
+      "openQuestion": "The manual writes \"+ / −\": both together, or either one? The cycle order is as printed.",
+      "troubleshoot": [
+        "Hold − and + together for 3 s. If that does nothing, try holding just one of them and tell us.",
+        "The app's tester only works in X-INPUT (red)."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "calibrate",
+      "title": "Calibrate sticks, triggers and motion",
+      "category": "calibration",
+      "summary": "Fixes drift or triggers that don't reach the end.",
+      "requires": "asleep",
+      "steps": [
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": null,
+          "text": "Start with the controller off: hold HOME for 5 seconds, or wait for it to sleep.",
+          "action": "prepare",
+          "durationMs": 2500,
+          "warning": "On a PC, HOME is probably also the Xbox Guide button, so Steam or the Xbox Game Bar may pop up. That's harmless: just close it.",
+          "verify": {
+            "type": "connection",
+            "state": "disconnected",
+            "hint": "It's still on. Hold HOME for 5 seconds."
+          }
+        },
+        {
+          "highlight": [
+            "ls",
+            "rb"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "red",
+              "green"
+            ],
+            "pattern": "alternate",
+            "code": "calibrating"
+          },
+          "text": "Press L3 (left stick in) and RB together. The light flashes red and green in turn.",
+          "action": "press",
+          "durationMs": 3000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "ls",
+            "rs"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "red",
+              "green"
+            ],
+            "pattern": "alternate",
+            "code": "calibrating"
+          },
+          "text": "Turn both sticks all the way round, 2 full circles.",
+          "action": "rotate",
+          "durationMs": 4000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "lt",
+            "rt"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "red",
+              "green"
+            ],
+            "pattern": "alternate",
+            "code": "calibrating"
+          },
+          "text": "Press both triggers all the way down, 2 times.",
+          "action": "press",
+          "durationMs": 3000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "a"
+          ],
+          "light": null,
+          "text": "Lay the controller flat on the table and press A.",
+          "action": "press",
+          "durationMs": 2000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "blue"
+            ],
+            "pattern": "flash",
+            "code": "calibrating-gyro"
+          },
+          "text": "Motion calibration runs (blue flashes), then it sleeps by itself. Don't move it.",
+          "action": "wait",
+          "durationMs": 4000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": null,
+          "text": "Wake it with HOME and check the sticks on the Tester page.",
+          "action": "press",
+          "durationMs": 2500,
+          "warning": "On a PC, HOME is probably also the Xbox Guide button, so Steam or the Xbox Game Bar may pop up. That's harmless: just close it.",
+          "verify": {
+            "type": "connection",
+            "state": "connected",
+            "hint": "Press HOME to wake it."
+          }
+        }
+      ],
+      "result": "Sticks, triggers and motion sensor are calibrated.",
+      "troubleshoot": [
+        "Start from fully asleep, not just idle.",
+        "Don't touch the sticks during the motion step."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "lock",
+      "title": "Lock it (for travel)",
+      "category": "lock",
+      "summary": "Stops it waking in a bag. Charging by cable unlocks it.",
+      "requires": "asleep",
+      "steps": [
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": null,
+          "text": "Start with the controller off.",
+          "action": "prepare",
+          "durationMs": 2000,
+          "verify": {
+            "type": "connection",
+            "state": "disconnected",
+            "hint": "It's still on. Hold HOME for 5 seconds."
+          }
+        },
+        {
+          "highlight": [
+            "ls",
+            "rs",
+            "m"
+          ],
+          "light": {
+            "target": "all",
+            "colors": [
+              "current-rgb"
+            ],
+            "pattern": "all-flash-then-off",
+            "code": "lock"
+          },
+          "text": "Hold L3, R3 and M together for 3 seconds. All the lights flash, then go off.",
+          "action": "hold",
+          "durationMs": 3000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [],
+          "light": null,
+          "text": "To unlock: plug in the USB-C cable to charge once. It comes back in X-INPUT mode.",
+          "action": "prepare",
+          "durationMs": 3000,
+          "confidence": "C"
+        }
+      ],
+      "result": "Locked: no button wakes it until it's charged by cable.",
+      "troubleshoot": [
+        "Press both sticks in fully while holding M.",
+        "If it won't wake later, that's the lock: charge it by cable."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "sleep",
+      "title": "Turn off (sleep)",
+      "category": "power",
+      "summary": "It also sleeps by itself after 5 minutes without use.",
+      "requires": "connected",
+      "steps": [
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "mode-color"
+            ],
+            "pattern": "off"
+          },
+          "text": "Hold HOME for 5 seconds.",
+          "action": "hold",
+          "durationMs": 5000,
+          "confidence": "C",
+          "warning": "On a PC, HOME is probably also the Xbox Guide button, so Steam or the Xbox Game Bar may pop up. That's harmless: just close it.",
+          "verify": {
+            "type": "connection",
+            "state": "disconnected",
+            "hint": "Still on. Keep holding HOME for the full 5 seconds."
+          }
+        }
+      ],
+      "result": "The controller sleeps.",
+      "troubleshoot": [
+        "Or just leave it: it sleeps after 5 minutes."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "wake",
+      "title": "Wake and reconnect",
+      "category": "power",
+      "summary": "It reconnects to the last device for the switch position.",
+      "requires": "asleep",
+      "steps": [
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "white",
+              "green"
+            ],
+            "pattern": "flow",
+            "code": "waking"
+          },
+          "text": "Press HOME (most keys work; not L3, R3, M1, M2 or the trigger switches). White and green lights flow.",
+          "action": "press",
+          "durationMs": 2000,
+          "confidence": "C",
+          "warning": "On a PC, HOME is probably also the Xbox Guide button, so Steam or the Xbox Game Bar may pop up. That's harmless: just close it."
+        },
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": {
+            "target": "home-ring",
+            "colors": [
+              "mode-color"
+            ],
+            "pattern": "solid"
+          },
+          "text": "Connected: the light stays in the mode colour.",
+          "action": "observe",
+          "durationMs": 2500,
+          "verify": {
+            "type": "connection",
+            "state": "connected",
+            "hint": "Not connected yet. If it keeps flashing, pair again (Modes & Pairing)."
+          }
+        }
+      ],
+      "result": "The controller is back on its last device.",
+      "troubleshoot": [
+        "If nothing lights up, charge it, or it may be locked: charging by cable unlocks it."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    },
+    {
+      "id": "reset",
+      "title": "Reset the controller",
+      "category": "power",
+      "summary": "For when it misbehaves. Clears rapid fire, back keys, RGB and vibration.",
+      "requires": "any",
+      "steps": [
+        {
+          "highlight": [
+            "reset-hole"
+          ],
+          "light": null,
+          "text": "Find the small reset hole on the back.",
+          "action": "prepare",
+          "durationMs": 2500,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "reset-hole"
+          ],
+          "light": null,
+          "text": "Press gently into it with a pin or SIM tool.",
+          "action": "press",
+          "durationMs": 2000,
+          "confidence": "C"
+        },
+        {
+          "highlight": [
+            "home"
+          ],
+          "light": null,
+          "text": "Press HOME to wake it again.",
+          "action": "press",
+          "durationMs": 2500,
+          "warning": "On a PC, HOME is probably also the Xbox Guide button, so Steam or the Xbox Game Bar may pop up. That's harmless: just close it.",
+          "verify": {
+            "type": "connection",
+            "state": "connected",
+            "hint": "Press HOME, or pair again."
+          }
+        }
+      ],
+      "result": "Everything is back to the defaults: rainbow lights, 60% vibration, no rapid fire, empty back keys.",
+      "warning": "You'll need to set up the back keys again. My Setup keeps a note of what they were.",
+      "troubleshoot": [
+        "If it won't wake, charge it with the cable."
+      ],
+      "confidence": "C",
+      "verified": "untested",
+      "sources": [
+        "M-GP100"
+      ]
+    }
+  ],
+  "dangerousCombos": [
+    {
+      "id": "firmware-update-mode",
+      "label": "Firmware-update mode",
+      "input": "On the cable, hold HOME + X + Y for 3 s",
+      "why": "Puts the pad into firmware-update mode for AJAZZ's PC tool. The app never uses it; a bad update can brick the controller.",
+      "confidence": "C"
+    }
+  ],
+  "openQuestions": [
+    {
+      "id": "q-m-key",
+      "text": "Where is the M key, and which hand holds M1 and M2?",
+      "choices": [
+        "M is the small key low in the centre; M1 left, M2 right",
+        "Something else"
+      ]
+    },
+    {
+      "id": "q-rgb-brightness-direction",
+      "text": "RGB brightness: does M + left stick left make it brighter, as the manual says?",
+      "choices": [
+        "Yes, left = brighter",
+        "No, left = dimmer"
+      ]
+    },
+    {
+      "id": "q-paddle-clear",
+      "text": "How do you clear a back key? (The manual text is garbled.)",
+      "choices": [
+        "M + key, then the key again with nothing between",
+        "Something else"
+      ]
+    },
+    {
+      "id": "q-usb-ids",
+      "text": "What does Windows show the GP100 as in each mode (VID:PID)?",
+      "choices": []
+    }
+  ],
+  "sources": {
+    "M-GP100": "AJAZZ GP100 Handle Gamepad user manual (manuals.plus)",
+    "AE-GP100": "manuals.plus page built from the AliExpress GP100 listing",
+    "SHOP": "Retail listing \"Ajazz GP100 Set (GP100S-B)\" with charging dock",
+    "product-photos": "Public product photos, used for layout reference only"
+  }
 }

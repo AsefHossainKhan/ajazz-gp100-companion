@@ -56,7 +56,10 @@ Later, optional: PC-side remapping (virtual pad via ViGEmBus + HidHide) for true
    README for friends (SmartScreen "unknown publisher" note), version 0.1.0.
 6b. **Config-protocol research** *(done 2026-12-16, not pursued)*: can the app set things on the controller for the user? Findings in
    `docs/research-config-protocol.md`; README asks others to report if they find a working route.
-7. **GP100 profile** (later): spec from step 1 → second profile + art; picker enables it.
+7. **GP100 profile** *(done 2026-12-16)*: spec from step 1 → second profile + original art (layout from public product photos); picker enables it
+   with an "Untested" badge. Every guide now has a `verified` status: only the NS paddle-map guide is hardware-verified; the rest show
+   "Untested on a real controller: tell us if it works" with a prefilled GitHub issue link. GP100 modes are `detectable: false`
+   (USB ids unknown and probably shared with the NS), so the app trusts the picked model and says "XInput controller".
 
 ## Rules for every step session
 

@@ -49,3 +49,14 @@ describe("My Setup record", () => {
     expect(loadSetup("gp100ns", store).vibration).toBe("30%");
   });
 });
+
+describe("one record per model", () => {
+  it("keeps the GP100 NS and GP100 setups apart", () => {
+    const store = memStore();
+    saveSetup("gp100ns", applyEdit(emptySetup(), setPaddle("m3", { kind: "empty", behaviour: null, heldMs: null, verified: false }), now), store);
+    saveSetup("gp100", applyEdit(emptySetup(), setPaddle("m1", { kind: "button", target: "a", behaviour: null, heldMs: null, verified: false }), now), store);
+    expect(setupKey("gp100")).not.toBe(setupKey("gp100ns"));
+    expect(Object.keys(loadSetup("gp100ns", store).paddles)).toEqual(["m3"]);
+    expect(loadSetup("gp100", store).paddles.m1?.target).toBe("a");
+  });
+});

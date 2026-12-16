@@ -34,9 +34,52 @@ describe("bundled profiles", () => {
     }
   });
 
-  it("gp100 is a stub marked unavailable", () => {
+  it("gp100ns marks only the hardware-checked paddle guide as verified", () => {
+    const r = validateProfile(rawProfiles.gp100ns);
+    if (!r.ok) throw new Error(r.errors.join("\n"));
+    const verified = r.profile.walkthroughs.filter((w) => w.verified === "hardware-verified").map((w) => w.id);
+    expect(verified).toEqual(["paddle-map"]);
+    expect(r.profile.verified).toBe("hardware-verified");
+  });
+
+  describe("gp100", () => {
     const r = validateProfile(rawProfiles.gp100);
-    expect(r.ok && r.profile.available).toBe(false);
+    if (!r.ok) throw new Error(r.errors.join("\n"));
+    const p = r.profile;
+
+    it("is available but untested, everywhere", () => {
+      expect(p.available).toBe(true);
+      expect(p.verified).toBe("untested");
+      expect(p.walkthroughs.length).toBeGreaterThan(0);
+      expect(p.walkthroughs.every((w) => w.verified === "untested")).toBe(true);
+      expect(p.model.art).toBe("gp100");
+    });
+
+    it("has two back keys, M1 left and M2 right, and one controller-internal M key", () => {
+      const pads = p.controls.filter((c) => c.kind === "paddle").map((c) => `${c.id}-${c.paddle!.hand}`);
+      expect(pads).toEqual(["m1-left", "m2-right"]);
+      expect(p.controls.find((c) => c.id === "m")?.xinput).toBeNull();
+      for (const id of ["settings", "macro", "screenshot", "m3", "m4"]) expect(p.controls.some((c) => c.id === id)).toBe(false);
+    });
+
+    it("never claims a connection mode or USB id it can't know", () => {
+      for (const m of p.connectionModes) {
+        expect(m.usb).toBeNull();
+        expect(m.detectable).toBe(false);
+      }
+    });
+
+    it("uses the same walkthrough ids the shared pages look for", () => {
+      const ids = new Set(p.walkthroughs.map((w) => w.id));
+      for (const id of ["paddle-map", "paddle-record", "paddle-clear", "turbo-set", "turbo-rate", "rgb-brightness", "vibration-level"]) {
+        expect(ids.has(id)).toBe(true);
+      }
+    });
+
+    it("has no mode live checks (its modes can't be detected)", () => {
+      const modeChecks = p.walkthroughs.flatMap((w) => w.steps).filter((s) => s.verify?.type === "mode");
+      expect(modeChecks).toEqual([]);
+    });
   });
 
   it("rejects a walkthrough that highlights an unknown control", () => {

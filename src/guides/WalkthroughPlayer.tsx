@@ -6,11 +6,11 @@
  * check. Everything it shows comes from the profile.
  */
 import { useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
-import type { Controller } from "../device";
+import { detectedMode, type Controller } from "../device";
 import type { Profile } from "../profiles";
 import type { LightColor, Walkthrough } from "../profiles/schema";
 import { ControllerBack, ControllerFront, describeLight, pressedControlIds } from "../art";
-import { ConfidenceBadge } from "../pages/PageView";
+import { ConfidenceBadge, VerifiedBadge } from "../pages/PageView";
 import { LiveCheck, type CheckResult } from "./LiveCheck";
 import {
   fillText,
@@ -103,7 +103,7 @@ export function WalkthroughPlayer({ profile, walkthrough: w, controller, vars, o
 
   const cur = steps[s.index];
   const { state, detection } = controller;
-  const mode = profile.connectionModes.find((m) => m.id === detection?.modeId) ?? null;
+  const mode = detectedMode(profile.connectionModes, detection);
   const modeColor = (mode?.connectedLight?.colors[0] ?? "red") as LightColor;
   const switchPos = cur.step.switchTo ?? mode?.switchPosition ?? null;
   const pulse = ["press", "hold", "tilt", "rotate"].includes(cur.step.action) ? cur.highlight : [];
@@ -126,8 +126,10 @@ export function WalkthroughPlayer({ profile, walkthrough: w, controller, vars, o
         <div>
           <h2 className="player-title">
             {w.title} <ConfidenceBadge c={w.confidence} />
+            {w.verified === "hardware-verified" && <> <VerifiedBadge profile={profile} walkthrough={w} /></>}
           </h2>
           <p className="muted">{w.summary}</p>
+          {w.verified !== "hardware-verified" && <VerifiedBadge profile={profile} walkthrough={w} full />}
         </div>
         {w.requires !== "any" && <span className="requires">{REQUIRES[w.requires]}</span>}
       </header>
@@ -167,7 +169,7 @@ export function WalkthroughPlayer({ profile, walkthrough: w, controller, vars, o
           )}
           {cur.step.light && <p className="light-caption small">
               <span aria-hidden>💡 </span>
-              {describeLight(cur.step.light)}
+              {describeLight(cur.step.light, profile.model.statusLightName)}
             </p>}
         </div>
 

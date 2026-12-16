@@ -130,7 +130,7 @@ function CheckBody({ profile, controller, verify, control, onResult, retry }: Pr
         break;
       case "mode": {
         const m = profile.connectionModes.find((x) => x.id === verify.mode);
-        const ok = detection?.modeId === verify.mode && (m?.api !== "xinput" || state.connected);
+        const ok = !!m && m.detectable !== false && detection?.modeId === verify.mode && (m.api !== "xinput" || state.connected);
         if (ok) finish({ status: "passed", summary: `Detected: ${m?.label ?? verify.mode}` });
         break;
       }

@@ -7,7 +7,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Profile } from "../profiles";
 import type { ConnectionMode, LightColor } from "../profiles/schema";
-import { useController, type Detection, type PadState, type Stick } from "../device";
+import { detectedMode, useController, type Detection, type PadState, type Stick } from "../device";
 import {
   ControllerBack,
   ControllerFront,
@@ -29,7 +29,7 @@ type Pt = { x: number; y: number };
 export function TesterPage({ profile }: { profile: Profile }) {
   const controller = useController();
   const { state, detection, battery, refresh, rumble, stopRumble } = controller;
-  const detected = profile.connectionModes.find((m) => m.id === detection?.modeId) ?? null;
+  const detected = detectedMode(profile.connectionModes, detection);
   // Over XInput, only trust the detected mode while a pad is actually linked (a paired BT pad stays listed while asleep).
   const mode = detected && (state.connected || detected.api !== "xinput") ? detected : null;
   const paddles = profile.controls.filter((c) => c.kind === "paddle");
@@ -264,7 +264,7 @@ function StatusBar({
         {state.connected ? `Connected · slot ${(state.slot ?? 0) + 1}` : "Not connected"}
       </span>
       <span className="status-item">
-        Mode: <strong>{mode?.label ?? (!detection ? "…" : state.connected ? "unknown" : "—")}</strong>
+        Mode: <strong>{mode?.label ?? (!detection ? "…" : state.connected ? (profile.connectionModes.some((m) => m.detectable === false) ? "XInput controller" : "unknown") : "—")}</strong>
         {conf && <ConfidenceBadge c={conf} />}
       </span>
       <span className="status-item" title={battery ?? undefined}>
@@ -390,7 +390,7 @@ function Rumble({
         <span className="muted small">stops by itself</span>
       </label>
       <p className="muted small">
-        The controller's own vibration level (hold Macro, push the left stick up or down) scales this. If nothing
+        The controller's own vibration level (see the Vibration page) scales this. If nothing
         happens, it may be set to off.
       </p>
       {err && <p className="error small">{err}</p>}

@@ -35,3 +35,33 @@ export function reportUrl(i: ReportInfo, title = ""): string {
   const q = new URLSearchParams({ title, body: reportBody(i) });
   return `${REPO_URL}/issues/new?${q.toString()}`;
 }
+
+export interface GuideCheckInfo {
+  /** Guide title as shown in the app. */
+  guide: string;
+  guideId: string;
+  /** Controller model, e.g. "GP100 NS". */
+  model: string;
+  appVersion: string;
+}
+
+/** Body of a "did this guide work on your controller?" issue. No personal data: guide, model, app version only. */
+export function guideCheckBody(i: GuideCheckInfo): string {
+  return [
+    "**Did the guide work on your controller?** (yes / no / partly)",
+    "",
+    "",
+    "**Anything different from what the guide says?** (lights, timings, buttons)",
+    "",
+    "",
+    "---",
+    `- Guide: ${i.guide} (\`${i.guideId}\`)`,
+    `- Controller: ${i.model}`,
+    `- App version: ${i.appVersion}`,
+  ].join("\n");
+}
+
+export function guideCheckUrl(i: GuideCheckInfo): string {
+  const q = new URLSearchParams({ title: `Guide check: ${i.guide} (${i.model})`, body: guideCheckBody(i) });
+  return `${REPO_URL}/issues/new?${q.toString()}`;
+}

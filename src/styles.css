@@ -116,6 +116,8 @@ button { font: inherit; color: inherit; }
 
 .model-card {
   width: 100%;
+  height: 100%;
+  justify-content: flex-start;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -130,7 +132,8 @@ button { font: inherit; color: inherit; }
 }
 .model-card:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-2px); }
 .model-card:disabled { cursor: not-allowed; opacity: .55; }
-.model-art { color: var(--text); }
+.model-art { color: var(--text); width: 200px; }
+.model-note { color: var(--muted); font-size: .8rem; line-height: 1.35; }
 .model-name { font-weight: 600; font-size: 1.05rem; }
 .model-tag { color: var(--muted); font-size: .85rem; }
 .model-card:disabled .model-tag {
@@ -216,6 +219,9 @@ button { font: inherit; color: inherit; }
 .badge-C { color: var(--conf-c); }
 .badge-L { color: var(--conf-l); }
 .badge-G { color: var(--conf-g); }
+.badge-untested { color: var(--muted); border-style: dashed; }
+.badge-tested { color: var(--conf-c); }
+.untested-note { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; font-size: .85rem; color: var(--muted); }
 
 /* ---------- raw JSON (tester) ---------- */
 

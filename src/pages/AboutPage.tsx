@@ -11,6 +11,9 @@ import { ConfidenceBadge, ControlList } from "./PageView";
 export function AboutPage({ profile }: { profile: Profile }) {
   const version = useAppVersion();
   const home = profile.controls.find((c) => c.id === "home")?.label ?? "Home";
+  const paddles = profile.controls.filter((c) => c.kind === "paddle").map((c) => c.short);
+  const paddleList = paddles.length > 2 ? `${paddles[0]}–${paddles[paddles.length - 1]}` : paddles.join(" and ");
+  const app = profile.model.officialApp;
 
   return (
     <>
@@ -47,13 +50,13 @@ export function AboutPage({ profile }: { profile: Profile }) {
         <dl className="faq">
           <dt>Why doesn't the tester show the back paddles?</dt>
           <dd>
-            The PC never sees M1–M4 themselves. A paddle sends whatever button you recorded onto it, so pressing it
+            The PC never sees {paddleList || "the paddles"} themselves. A paddle sends whatever button you recorded onto it, so pressing it
             shows that button. Set them up on the Paddles &amp; Macros page.
           </dd>
           <dt>Why is there no battery level?</dt>
           <dd>
             The controller doesn't report it. On the receiver Windows is told "wired, full" whatever the charge, and
-            Bluetooth gives nothing either. The {home} ring warns you when the battery runs low.
+            Bluetooth gives nothing either. The {profile.model.statusLightName} warns you when the battery runs low.
           </dd>
           <dt>Pressing {home} opens Steam.</dt>
           <dd>
@@ -70,6 +73,14 @@ export function AboutPage({ profile }: { profile: Profile }) {
             No. The controller has no settings channel to the PC; everything is set with button combos, which the guides
             walk you through. The only thing the app ever sends to the controller is the rumble test.
           </dd>
+          {app && (
+            <>
+              <dt>Is there an official app?</dt>
+              <dd>
+                {app.name}: {app.note} This app doesn't use it, replace it or talk to it, and nobody here has tried it.
+              </dd>
+            </>
+          )}
           <dt>Where is my data?</dt>
           <dd>
             Only on this PC, in the app's own folder. Nothing is uploaded. The update check only asks GitHub which
@@ -126,7 +137,7 @@ function ReportProblem({ profile, version }: { profile: Profile; version: string
   const s = situation(profile.connectionModes, state, detection, health);
   const connection =
     s.kind === "connected"
-      ? (s.mode?.label ?? "connected, mode unknown")
+      ? (s.mode?.label ?? "XInput controller, mode not detected")
       : s.kind === "asleep"
         ? "receiver plugged in, controller asleep"
         : s.kind === "other-mode"

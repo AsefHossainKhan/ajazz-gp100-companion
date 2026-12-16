@@ -96,13 +96,13 @@ const COLOR_WORDS: Record<LightColor, string> = {
  * Words for what a light does, e.g. "Home ring: red and blue, alternating".
  * Shown under the art so the pattern is clear without the animation (reduced motion, screen readers).
  */
-export function describeLight(light: LightState | readonly LightState[] | null | undefined): string {
+export function describeLight(light: LightState | readonly LightState[] | null | undefined, ringName = "Home ring"): string {
   const list = light == null ? [] : Array.isArray(light) ? (light as readonly LightState[]) : [light as LightState];
   return list
     .map((l) =>
       l.pattern === "off"
-        ? `${TARGET_WORDS[l.target]}: off`
-        : `${TARGET_WORDS[l.target]}: ${l.colors.map((c) => COLOR_WORDS[c]).join(" and ")}, ${PATTERN_WORDS[l.pattern]}`,
+        ? `${l.target === "home-ring" ? ringName : TARGET_WORDS[l.target]}: off`
+        : `${l.target === "home-ring" ? ringName : TARGET_WORDS[l.target]}: ${l.colors.map((c) => COLOR_WORDS[c]).join(" and ")}, ${PATTERN_WORDS[l.pattern]}`,
     )
     .join(" · ");
 }

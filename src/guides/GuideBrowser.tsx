@@ -7,7 +7,7 @@ import { useState, type ReactNode } from "react";
 import { situation, type Controller } from "../device";
 import type { Profile } from "../profiles";
 import type { Walkthrough } from "../profiles/schema";
-import { ConfidenceBadge } from "../pages/PageView";
+import { ConfidenceBadge, VerifiedBadge } from "../pages/PageView";
 import { setFinding, useMySetup } from "../setup/mySetup";
 import type { CheckResult } from "./LiveCheck";
 import { defaultVars, type ResolvedStep, type Vars } from "./player";
@@ -58,7 +58,7 @@ export function GuideBrowser(p: BrowserProps) {
           <li key={x.id}>
             <button type="button" className="guide-item" aria-current={x.id === w.id} onClick={() => select(x.id)}>
               <span className="t">
-                {x.title} <ConfidenceBadge c={x.confidence} />
+                {x.title} <ConfidenceBadge c={x.confidence} /> <VerifiedBadge profile={p.profile} walkthrough={x} />
               </span>
               <span className="muted small">{x.summary}</span>
             </button>
@@ -94,12 +94,25 @@ export function QuestionAsk({ profile, id }: { profile: Profile; id: string }) {
   );
 }
 
+/** A box of open questions; questions the profile doesn't have are skipped, and an empty box isn't drawn. */
+export function QuestionBox({ profile, ids }: { profile: Profile; ids: readonly string[] }) {
+  const have = ids.filter((id) => profile.openQuestions.some((q) => q.id === id));
+  if (have.length === 0) return null;
+  return (
+    <section className="panel-box" style={{ marginTop: 16 }}>
+      {have.map((id) => (
+        <QuestionAsk key={id} profile={profile} id={id} />
+      ))}
+    </section>
+  );
+}
+
 export function ConnectionPill({ profile, controller }: { profile: Profile; controller: Controller }) {
   const s = situation(profile.connectionModes, controller.state, controller.detection, controller.health);
   const on = s.kind === "connected";
   const text =
     s.kind === "connected"
-      ? `Connected${s.mode ? `: ${s.mode.label}` : ""}`
+      ? `Connected${s.mode ? `: ${s.mode.label}` : profile.connectionModes.some((m) => m.detectable === false) ? ": XInput controller" : ""}`
       : s.kind === "asleep"
         ? "Asleep: tap Home to wake it"
         : s.kind === "other-mode"
