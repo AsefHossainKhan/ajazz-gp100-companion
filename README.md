@@ -10,7 +10,8 @@ vibration level, turbo, modes and pairing). The plain **AJAZZ GP100** has its ow
 
 ![The tester page: front and back of the controller with live highlights, sticks, triggers and the rumble test](docs/img/tester.png)
 
-**Status: alpha** (`0.1.0-alpha.1`). Tested on Windows 11 with a GP100 NS on the 2.4 GHz dongle.
+**Status: `0.1.0`**, early release. Tested on Windows 11 with a GP100 NS on the 2.4 GHz dongle. Plain GP100
+support and most guides are untested on real hardware: feedback welcome.
 Bluetooth and the wired modes are detected, but have had less testing.
 
 ### Help us verify the guides

@@ -1,6 +1,6 @@
 [package]
 name = "gp100-companion"
-version = "0.1.0-alpha.1"
+version = "0.1.0"
 license = "MIT"
 description = "Unofficial companion app for AJAZZ GP100-family controllers: button tester, rumble test and setup guides"
 authors = ["Asef Hossain Khan"]
