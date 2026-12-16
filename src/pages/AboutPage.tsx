@@ -1,20 +1,83 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { invoke, isTauri } from "@tauri-apps/api/core";
 import type { Profile } from "../profiles";
+import { situation, useController } from "../device";
+import { ISSUES_URL, LICENSE_URL, RELEASES_URL, REPO_URL } from "../app/meta";
+import { reportBody, reportUrl, type ReportInfo } from "../app/report";
+import { useAppVersion } from "../app/version";
+import { openExternal } from "../app/open";
 import { ConfidenceBadge, ControlList } from "./PageView";
 
 export function AboutPage({ profile }: { profile: Profile }) {
-  const [version, setVersion] = useState<string>("");
-  useEffect(() => {
-    if (!isTauri()) {
-      setVersion("web preview");
-      return;
-    }
-    invoke<string>("app_version").then(setVersion, () => setVersion("unknown"));
-  }, []);
+  const version = useAppVersion();
+  const home = profile.controls.find((c) => c.id === "home")?.label ?? "Home";
 
   return (
     <>
+      <section>
+        <h2>GP100 Companion {version && <code>{version}</code>}</h2>
+        <p>
+          A small helper for the {profile.model.name}: a live button tester, a rumble test, and step-by-step guides
+          for the settings you make on the controller itself.
+        </p>
+        <p className="notice notice-info">
+          <strong>Unofficial.</strong> A fan-made project, not affiliated with or endorsed by AJAZZ. The names are
+          used only to say which controller the app is for.
+        </p>
+        <ul className="link-row">
+          <li>
+            <ExtLink href={REPO_URL}>Source code</ExtLink>
+          </li>
+          <li>
+            <ExtLink href={RELEASES_URL}>Releases</ExtLink>
+          </li>
+          <li>
+            <ExtLink href={ISSUES_URL}>Known issues</ExtLink>
+          </li>
+          <li>
+            <ExtLink href={LICENSE_URL}>MIT licence</ExtLink>
+          </li>
+        </ul>
+      </section>
+
+      <ReportProblem profile={profile} version={version} />
+
+      <section>
+        <h2>Questions</h2>
+        <dl className="faq">
+          <dt>Why doesn't the tester show the back paddles?</dt>
+          <dd>
+            The PC never sees M1–M4 themselves. A paddle sends whatever button you recorded onto it, so pressing it
+            shows that button. Set them up on the Paddles &amp; Macros page.
+          </dd>
+          <dt>Why is there no battery level?</dt>
+          <dd>
+            The controller doesn't report it. On the receiver Windows is told "wired, full" whatever the charge, and
+            Bluetooth gives nothing either. The {home} ring warns you when the battery runs low.
+          </dd>
+          <dt>Pressing {home} opens Steam.</dt>
+          <dd>
+            Steam treats {home} as the Xbox Guide button and opens Big Picture or its overlay. Close Steam while you
+            follow a guide that uses {home}, or turn off the Guide button shortcut in Steam's controller settings.
+          </dd>
+          <dt>Windows said "Windows protected your PC".</dt>
+          <dd>
+            The app isn't code-signed, so SmartScreen calls it an unknown publisher. Click <strong>More info</strong>,
+            then <strong>Run anyway</strong>, but only for a file you downloaded from this project's Releases page.
+          </dd>
+          <dt>Can the app change the controller's settings?</dt>
+          <dd>
+            No. The controller has no settings channel to the PC; everything is set with button combos, which the guides
+            walk you through. The only thing the app ever sends to the controller is the rumble test.
+          </dd>
+          <dt>Where is my data?</dt>
+          <dd>
+            Only on this PC, in the app's own folder. Nothing is uploaded. The update check only asks GitHub which
+            versions exist; turn it off in Settings.
+          </dd>
+        </dl>
+      </section>
+
       <section>
         <h2>{profile.model.name}</h2>
         <table className="table">
@@ -32,15 +95,78 @@ export function AboutPage({ profile }: { profile: Profile }) {
         </table>
       </section>
       <ControlList profile={profile} />
-      <section>
-        <h2>About the app</h2>
-        <p>GP100 Companion {version && <code>{version}</code>}</p>
-        <p className="muted">
-          The controller has no settings channel to the PC, so everything is set on the controller with button
-          combos. This app tests the pad and guides you through them. It never sends anything to the controller
-          except a rumble test.
-        </p>
-      </section>
     </>
+  );
+}
+
+function ExtLink({ href, children }: { href: string; children: ReactNode }) {
+  return (
+    <a
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        openExternal(href);
+      }}
+    >
+      {children}
+      <span className="visually-hidden"> (opens in your browser)</span>
+    </a>
+  );
+}
+
+function ReportProblem({ profile, version }: { profile: Profile; version: string | null }) {
+  const { state, detection, health } = useController();
+  const [windows, setWindows] = useState<string>(isTauri() ? "…" : "browser preview");
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (isTauri()) invoke<string>("os_version").then(setWindows, () => setWindows("unknown"));
+  }, []);
+
+  const s = situation(profile.connectionModes, state, detection, health);
+  const connection =
+    s.kind === "connected"
+      ? (s.mode?.label ?? "connected, mode unknown")
+      : s.kind === "asleep"
+        ? "receiver plugged in, controller asleep"
+        : s.kind === "other-mode"
+          ? `${s.mode.label} (not readable)`
+          : s.kind === "unknown-gamepad"
+            ? `unrecognised gamepad ${s.device.vid ?? "?"}:${s.device.pid ?? "?"}`
+            : s.kind === "failed"
+              ? "device layer failed"
+              : s.kind === "browser"
+                ? "browser preview"
+                : "no controller found";
+  const info: ReportInfo = { appVersion: version ?? "unknown", model: profile.model.shortName, connection, windows };
+
+  return (
+    <section>
+      <h2>Report a problem</h2>
+      <p className="muted">
+        Opens a new issue on GitHub in your browser (you need a free GitHub account). These details are filled in
+        for you; nothing else about your PC is included, and nothing is sent until you submit it on GitHub.
+      </p>
+      {!open ? (
+        <button type="button" className="btn" onClick={() => setOpen(true)} aria-expanded={false}>
+          Report a problem…
+        </button>
+      ) : (
+        <div className="report">
+          <label htmlFor="report-preview" className="small">
+            What will be filled in:
+          </label>
+          <textarea id="report-preview" readOnly rows={14} value={reportBody(info)} className="mono" />
+          <div className="choice-row">
+            <button type="button" className="btn btn-primary" onClick={() => openExternal(reportUrl(info))}>
+              Open on GitHub
+            </button>
+            <button type="button" className="btn" onClick={() => setOpen(false)}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
   );
 }

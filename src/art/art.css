@@ -23,12 +23,10 @@
   height: auto;
   user-select: none;
 }
-@media (prefers-color-scheme: dark) {
-  .pad-art {
-    --pad-body: #202227;
-    --pad-edge: #545a68;
-    --pad-hl: #5cb4ff;
-  }
+:root[data-theme="dark"] .pad-art {
+  --pad-body: #202227;
+  --pad-edge: #545a68;
+  --pad-hl: #5cb4ff;
 }
 
 .pad-art .body { fill: var(--pad-body); stroke: var(--pad-edge); stroke-width: 2; }

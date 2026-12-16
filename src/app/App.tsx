@@ -3,6 +3,8 @@ import { loadProfiles } from "../profiles";
 import { loadModelId, saveModelId } from "./storage";
 import { Picker } from "./Picker";
 import { Shell } from "./Shell";
+import { UpdateBanner } from "./UpdateBanner";
+import { ErrorBoundary } from "./ErrorBoundary";
 
 export default function App() {
   const { profiles, errors } = useMemo(loadProfiles, []);
@@ -20,7 +22,8 @@ export default function App() {
   const profile = profiles.find((p) => p.id === modelId);
 
   return (
-    <>
+    <div className="app">
+      <UpdateBanner />
       {errors.length > 0 && (
         <div className="banner banner-error" role="alert">
           {errors.map((e) => (
@@ -31,11 +34,15 @@ export default function App() {
           ))}
         </div>
       )}
-      {profile ? (
-        <Shell profile={profile} onChangeController={() => choose(null)} />
-      ) : (
-        <Picker profiles={profiles} onPick={choose} />
-      )}
-    </>
+      <div className="app-body">
+        <ErrorBoundary onReset={() => choose(null)}>
+          {profile ? (
+            <Shell profile={profile} onChangeController={() => choose(null)} />
+          ) : (
+            <Picker profiles={profiles} onPick={choose} />
+          )}
+        </ErrorBoundary>
+      </div>
+    </div>
   );
 }

@@ -19,6 +19,7 @@ import {
   pressedControlIds,
 } from "../art";
 import { ConfidenceBadge } from "./PageView";
+import { SituationNotice, SlotPicker } from "./DeviceNotice";
 import "./tester.css";
 
 const TRAIL = 48;
@@ -26,7 +27,8 @@ const TRAIL = 48;
 type Pt = { x: number; y: number };
 
 export function TesterPage({ profile }: { profile: Profile }) {
-  const { state, detection, battery, refresh, rumble, stopRumble } = useController();
+  const controller = useController();
+  const { state, detection, battery, refresh, rumble, stopRumble } = controller;
   const detected = profile.connectionModes.find((m) => m.id === detection?.modeId) ?? null;
   // Over XInput, only trust the detected mode while a pad is actually linked (a paired BT pad stays listed while asleep).
   const mode = detected && (state.connected || detected.api !== "xinput") ? detected : null;
@@ -95,9 +97,8 @@ export function TesterPage({ profile }: { profile: Profile }) {
     <div className="tester">
       <StatusBar profile={profile} state={state} detection={detection} mode={mode} battery={battery?.note ?? null} batteryText={batteryText(battery)} onRefresh={refresh} />
 
-      {!state.connected ? (
-        <EmptyState profile={profile} detection={detection} mode={mode} browser={battery?.source === "none" && battery.note.includes("outside the desktop app")} />
-      ) : null}
+      <SlotPicker controller={controller} />
+      <SituationNotice profile={profile} controller={controller} />
 
       <div className={`tester-art${state.connected ? "" : " is-off"}`}>
         <figure>
@@ -276,53 +277,6 @@ function StatusBar({
       <button type="button" className="btn btn-ghost" onClick={onRefresh}>
         Re-detect
       </button>
-    </div>
-  );
-}
-
-function EmptyState({
-  profile,
-  detection,
-  mode,
-  browser,
-}: {
-  profile: Profile;
-  detection: Detection | null;
-  mode: ConnectionMode | null;
-  browser: boolean;
-}) {
-  const xinputMode = profile.connectionModes.find((m) => m.id === "wired-xinput");
-  let title = "No controller found";
-  let body = (
-    <>
-      Plug in the 2.4G receiver and tap <strong>Home</strong>, or connect the USB-C cable. Bluetooth works too, after
-      pairing in Windows.
-    </>
-  );
-  if (browser) {
-    title = "Open the desktop app";
-    body = <>This preview runs in a browser, which can't read controllers. The live tester works in the desktop app.</>;
-  } else if (detection?.dongle === "waiting") {
-    title = "Your controller is asleep";
-    body = (
-      <>
-        The receiver is plugged in but the controller isn't linked. <strong>Tap Home to wake it.</strong> (It sleeps by
-        itself after {profile.battery.autoSleepMinutes ?? 5} minutes idle. Home also opens Steam, if Steam is running.)
-      </>
-    );
-  } else if (mode && mode.api !== "xinput") {
-    title = `Connected in ${mode.label}`;
-    body = (
-      <>
-        The tester reads XInput, so it can't show this mode.{" "}
-        {xinputMode?.connectedLight && <>Hold − and + together for 3 s until the ring turns red (X-INPUT).</>}
-      </>
-    );
-  }
-  return (
-    <div className="empty-state" role="status">
-      <h2>{title}</h2>
-      <p>{body}</p>
     </div>
   );
 }

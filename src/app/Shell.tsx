@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { Profile } from "../profiles";
 import { pages, type PageId } from "../pages/registry";
 import { PageView } from "../pages/PageView";
+import { ErrorBoundary } from "./ErrorBoundary";
 
 interface Props {
   profile: Profile;
@@ -14,6 +15,9 @@ export function Shell({ profile, onChangeController }: Props) {
 
   return (
     <div className="shell">
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
       <nav className="sidebar" aria-label="Sections">
         <div className="sidebar-head">
           <div className="brand">GP100 Companion</div>
@@ -26,7 +30,10 @@ export function Shell({ profile, onChangeController }: Props) {
                 type="button"
                 className="nav-item"
                 aria-current={p.id === pageId ? "page" : undefined}
-                onClick={() => setPageId(p.id)}
+                onClick={() => {
+                  setPageId(p.id);
+                  document.getElementById("main")?.focus({ preventScroll: true });
+                }}
               >
                 {p.label}
               </button>
@@ -39,8 +46,10 @@ export function Shell({ profile, onChangeController }: Props) {
           </button>
         </div>
       </nav>
-      <main className="content" key={page.id}>
-        <PageView page={page} profile={profile} />
+      <main className="content" id="main" tabIndex={-1} key={page.id}>
+        <ErrorBoundary where={page.label} onReset={() => setPageId("tester")}>
+          <PageView page={page} profile={profile} onChangeController={onChangeController} />
+        </ErrorBoundary>
       </main>
     </div>
   );

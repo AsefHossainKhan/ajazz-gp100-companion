@@ -1,0 +1,98 @@
+name: Release
+
+# Push a tag like v0.2.0 or v0.2.0-alpha.2 to build the Windows installer and
+# portable exe and attach them to a DRAFT release. Check the draft, then
+# publish it by hand on GitHub. Tags with a "-" become pre-releases.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and draft release
+    runs-on: windows-latest
+    env:
+      TAG: ${{ github.ref_name }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          version: 12.18.0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - uses: dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31 # master, 2026-12
+        with:
+          toolchain: stable
+          targets: x86_64-pc-windows-msvc
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Tag matches the app version
+        run: node scripts/version.mjs check "$env:TAG"
+
+      - name: pnpm check (tsc + vitest)
+        run: pnpm check
+
+      - name: cargo test
+        working-directory: src-tauri
+        run: cargo test --locked
+
+      - name: tauri build
+        run: pnpm tauri build
+
+      - name: Collect assets
+        id: assets
+        shell: pwsh
+        run: |
+          $v = $env:TAG -replace '^v', ''
+          $out = Join-Path $env:RUNNER_TEMP 'release'
+          New-Item -ItemType Directory -Force $out | Out-Null
+          $setup = Get-ChildItem "src-tauri/target/release/bundle/nsis/*_${v}_x64-setup.exe" | Select-Object -First 1
+          if (-not $setup) { throw "No NSIS installer for $v in src-tauri/target/release/bundle/nsis" }
+          Copy-Item $setup.FullName (Join-Path $out "GP100-Companion-$v-setup.exe")
+          Copy-Item 'src-tauri/target/release/gp100-companion.exe' (Join-Path $out "GP100-Companion-$v-portable.exe")
+          Push-Location $out
+          $lines = Get-ChildItem *.exe | Sort-Object Name | ForEach-Object {
+            "{0}  {1}" -f (Get-FileHash $_.Name -Algorithm SHA256).Hash.ToLower(), $_.Name
+          }
+          [IO.File]::WriteAllText((Join-Path $out 'SHA256SUMS.txt'), (($lines -join "`n") + "`n"))
+          Get-Content SHA256SUMS.txt
+          Pop-Location
+          "dir=$out" >> $env:GITHUB_OUTPUT
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Draft release
+        shell: pwsh
+        run: |
+          $dir = '${{ steps.assets.outputs.dir }}'
+          $v = '${{ steps.assets.outputs.version }}'
+          $files = @("$dir/GP100-Companion-$v-setup.exe", "$dir/GP100-Companion-$v-portable.exe", "$dir/SHA256SUMS.txt")
+          $existing = gh release view $env:TAG --json isDraft 2>$null | ConvertFrom-Json
+          if ($LASTEXITCODE -eq 0 -and $existing) {
+            if (-not $existing.isDraft) { throw "Release $env:TAG is already published; not touching it." }
+            # Re-run: replace the files on the existing draft.
+            gh release upload $env:TAG @files --clobber
+          } else {
+            $flags = @('--draft', '--verify-tag', '--generate-notes', '--title', "GP100 Companion $v")
+            if ($v.Contains('-')) { $flags += '--prerelease' }
+            gh release create $env:TAG @files @flags
+          }
+          if ($LASTEXITCODE -ne 0) { throw "gh release failed" }
+          $global:LASTEXITCODE = 0

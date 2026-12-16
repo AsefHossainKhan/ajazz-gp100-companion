@@ -3,18 +3,20 @@ import type { Confidence, PositionGroup } from "../profiles/schema";
 import type { PageDef } from "./registry";
 import { AboutPage } from "./AboutPage";
 import { TesterPage } from "./Tester";
-import { useController } from "../device";
+import { useController, type Controller } from "../device";
+import { SituationNotice, SlotPicker } from "./DeviceNotice";
 import { PaddlesPage } from "./PaddlesPage";
 import { CalibrationPage, LightingPage, ModesPage, PowerPage, TurboPage, VibrationPage } from "./GuidePages";
 import { SetupPage } from "./SetupPage";
+import { SettingsPage } from "./SettingsPage";
 
 interface Props {
   page: PageDef;
   profile: Profile;
 }
 
-export function PageView({ page, profile }: Props) {
-  const wide = !["about", "setup"].includes(page.id);
+export function PageView({ page, profile, onChangeController }: Props & { onChangeController: () => void }) {
+  const wide = !["about", "setup", "settings"].includes(page.id);
   return (
     <article className={`page${wide ? " page-wide" : ""}`}>
       <header className="page-head">
@@ -25,6 +27,8 @@ export function PageView({ page, profile }: Props) {
         <AboutPage profile={profile} />
       ) : page.id === "tester" ? (
         <TesterPage profile={profile} />
+      ) : page.id === "settings" ? (
+        <SettingsPage profile={profile} onChangeController={onChangeController} />
       ) : page.id === "setup" ? (
         <SetupPage profile={profile} />
       ) : (
@@ -37,6 +41,16 @@ export function PageView({ page, profile }: Props) {
 /** One controller subscription per guide page, shared by its player and panels. */
 function GuidePage({ page, profile }: Props) {
   const controller = useController();
+  return (
+    <>
+      <SlotPicker controller={controller} />
+      <SituationNotice profile={profile} controller={controller} compact />
+      <GuideBody page={page} profile={profile} controller={controller} />
+    </>
+  );
+}
+
+function GuideBody({ page, profile, controller }: Props & { controller: Controller }) {
   const p = { profile, controller };
   switch (page.id) {
     case "paddles":

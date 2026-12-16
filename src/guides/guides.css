@@ -30,6 +30,7 @@
 .player-art.view-both { grid-template-columns: 1fr 1fr; }
 .player-art figure { margin: 0; }
 .player-art figcaption { text-align: center; font-size: .78rem; color: var(--muted); }
+.player-art .light-caption { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--muted); }
 .player-art svg { width: 100%; height: auto; display: block; }
 
 .player-steps { display: flex; flex-direction: column; gap: 10px; min-width: 0; }

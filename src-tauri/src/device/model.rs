@@ -128,6 +128,8 @@ pub struct PadState {
     pub slot: Option<u32>,
     /// Which slots have a pad, [0..=3].
     pub slots: [bool; 4],
+    /// Slot the user picked when more than one pad is connected; null = automatic.
+    pub preferred_slot: Option<u32>,
     /// XInput dwPacketNumber (changes whenever the pad's input changes).
     pub packet: u32,
     /// Raw wButtons (incl. GUIDE bit when XInputGetStateEx is used).
@@ -542,9 +544,31 @@ pub fn clamp_rumble(left: f64, right: f64, duration_ms: f64) -> (u16, u16, u32) 
     (m(left), m(right), d)
 }
 
+/// Which XInput slot to show. The user's pick wins while that slot has a pad;
+/// otherwise keep the current slot while it has one, else take the first pad.
+pub fn choose_slot(slots: [bool; 4], active: Option<u32>, preferred: Option<u32>) -> Option<u32> {
+    let has = |s: u32| s < 4 && slots[s as usize];
+    match (preferred, active) {
+        (Some(p), _) if has(p) => Some(p),
+        (_, Some(a)) if has(a) => Some(a),
+        _ => (0..4u32).find(|&s| has(s)),
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn choose_slot_prefers_the_users_pick() {
+        let two = [true, false, true, false];
+        assert_eq!(choose_slot(two, None, None), Some(0));
+        assert_eq!(choose_slot(two, Some(2), None), Some(2), "keeps the current pad");
+        assert_eq!(choose_slot(two, Some(0), Some(2)), Some(2), "user pick wins");
+        assert_eq!(choose_slot([true, false, false, false], Some(0), Some(2)), Some(0), "pick gone: fall back");
+        assert_eq!(choose_slot([false; 4], Some(1), Some(1)), None);
+        assert_eq!(choose_slot(two, None, Some(9)), Some(0), "out of range pick ignored");
+    }
 
     #[test]
     fn press_tracker_counts_taps_and_measures_holds() {

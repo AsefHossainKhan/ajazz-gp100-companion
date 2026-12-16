@@ -58,3 +58,51 @@ export function lightsByTarget(light: LightState | readonly LightState[] | null 
   const grip = list.find((l) => l.target === "grip-rgb" || l.target === "all") ?? null;
   return { ring, grip };
 }
+
+const PATTERN_WORDS: Record<LightState["pattern"], string> = {
+  off: "off",
+  solid: "steady",
+  flash: "flashing",
+  "fast-flash": "flashing fast",
+  "slow-flash": "flashing slowly",
+  "flash-once": "flashes once",
+  alternate: "alternating",
+  breathing: "breathing (fading in and out)",
+  cycling: "cycling through colours",
+  flow: "flowing",
+  "all-flash-then-off": "all flash, then go off",
+};
+
+const TARGET_WORDS: Record<LightState["target"], string> = {
+  "home-ring": "Home ring",
+  "grip-rgb": "Grip lights",
+  all: "All lights",
+  dock: "Dock light",
+  dongle: "Receiver light",
+};
+
+const COLOR_WORDS: Record<LightColor, string> = {
+  red: "red",
+  green: "green",
+  blue: "blue",
+  yellow: "yellow",
+  white: "white",
+  rainbow: "rainbow",
+  "mode-color": "the mode colour",
+  "current-rgb": "the current RGB colour",
+};
+
+/**
+ * Words for what a light does, e.g. "Home ring: red and blue, alternating".
+ * Shown under the art so the pattern is clear without the animation (reduced motion, screen readers).
+ */
+export function describeLight(light: LightState | readonly LightState[] | null | undefined): string {
+  const list = light == null ? [] : Array.isArray(light) ? (light as readonly LightState[]) : [light as LightState];
+  return list
+    .map((l) =>
+      l.pattern === "off"
+        ? `${TARGET_WORDS[l.target]}: off`
+        : `${TARGET_WORDS[l.target]}: ${l.colors.map((c) => COLOR_WORDS[c]).join(" and ")}, ${PATTERN_WORDS[l.pattern]}`,
+    )
+    .join(" · ");
+}

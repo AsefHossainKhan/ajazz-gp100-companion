@@ -2,7 +2,7 @@ import type { WalkthroughCategory } from "../profiles/schema";
 
 export type PageId =
   | "tester" | "paddles" | "lighting" | "vibration" | "turbo"
-  | "modes" | "calibration" | "power" | "setup" | "about";
+  | "modes" | "calibration" | "power" | "setup" | "settings" | "about";
 
 export interface PageDef {
   id: PageId;
@@ -25,5 +25,6 @@ export const pages: PageDef[] = [
   { id: "calibration", label: "Calibration & Lock", blurb: "Calibrate sticks, triggers and motion; lock it for travel.", categories: ["calibration", "lock"], plannedStep: 5 },
   { id: "power", label: "Sleep & Reset", blurb: "Turn it off, wake it up, or reset it.", categories: ["power"], plannedStep: 5 },
   { id: "setup", label: "My Setup", blurb: "A local record of what you set on the controller.", categories: [], plannedStep: 5 },
-  { id: "about", label: "About", blurb: "Controller facts and app info.", categories: [], plannedStep: 6 },
+  { id: "settings", label: "Settings", blurb: "Theme, update check and resetting the app.", categories: [], plannedStep: 6 },
+  { id: "about", label: "About & Help", blurb: "Version, questions, reporting a problem and controller facts.", categories: [], plannedStep: 6 },
 ];

@@ -3,6 +3,7 @@ import { rawProfiles } from "../profiles";
 import { validateProfile } from "../profiles/schema";
 import { emptyPadState, type PadState } from "../device/types";
 import { buttonName, checklistFor, dpadDirs, pressedControlIds } from "./padMap";
+import { describeLight } from "./light";
 import { lightLook, lightsByTarget } from "./light";
 
 const r = validateProfile(rawProfiles.gp100ns);
@@ -65,5 +66,18 @@ describe("light", () => {
     expect(lightLook({ target: "home-ring", colors: ["mode-color"], pattern: "solid" }, "blue").style.color).toBe("#3b82ff");
     expect(lightLook({ target: "home-ring", colors: ["red", "green"], pattern: "alternate" }).className).toContain("col-alt");
     expect(lightLook({ target: "all", colors: ["current-rgb"], pattern: "cycling" }).className).toContain("col-rainbow");
+  });
+});
+
+describe("describeLight", () => {
+  it("puts patterns into words", () => {
+    expect(describeLight({ target: "home-ring", colors: ["red", "blue"], pattern: "alternate" })).toBe("Home ring: red and blue, alternating");
+    expect(
+      describeLight([
+        { target: "grip-rgb", colors: ["rainbow"], pattern: "breathing" },
+        { target: "home-ring", colors: ["white"], pattern: "off" },
+      ]),
+    ).toBe("Grip lights: rainbow, breathing (fading in and out) · Home ring: off");
+    expect(describeLight(null)).toBe("");
   });
 });

@@ -10,7 +10,9 @@
     "preview": "vite preview",
     "test": "vitest run",
     "check": "tsc && vitest run",
-    "tauri": "tauri"
+    "tauri": "tauri",
+    "version:set": "node scripts/version.mjs set",
+    "version:check": "node scripts/version.mjs check"
   },
   "dependencies": {
     "@tauri-apps/api": "^2",

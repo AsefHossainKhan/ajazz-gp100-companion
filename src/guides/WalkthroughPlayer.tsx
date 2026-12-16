@@ -9,7 +9,7 @@ import { useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import type { Controller } from "../device";
 import type { Profile } from "../profiles";
 import type { LightColor, Walkthrough } from "../profiles/schema";
-import { ControllerBack, ControllerFront, pressedControlIds } from "../art";
+import { ControllerBack, ControllerFront, describeLight, pressedControlIds } from "../art";
 import { ConfidenceBadge } from "../pages/PageView";
 import { LiveCheck, type CheckResult } from "./LiveCheck";
 import {
@@ -76,11 +76,14 @@ export function WalkthroughPlayer({ profile, walkthrough: w, controller, vars, o
   }, [s.playing]);
 
   // Space = play/pause, arrows = prev/next (not while typing or in a dropdown).
+  // Space on a focused button or link keeps its normal meaning (press that button).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null;
       const tag = el?.tagName ?? "";
       if (["INPUT", "TEXTAREA", "SELECT"].includes(tag) || el?.isContentEditable) return;
+      if (e.altKey || e.ctrlKey || e.metaKey || el?.closest("dialog")) return;
+      if (e.key === " " && el?.closest("button, a, summary, [role=button], [role=radio], [role=checkbox]")) return;
       if (e.key === " ") {
         e.preventDefault();
         if (!e.repeat) dispatch({ type: "toggle" });
@@ -92,16 +95,9 @@ export function WalkthroughPlayer({ profile, walkthrough: w, controller, vars, o
         dispatch({ type: "prev" });
       }
     };
-    // Stop Space also "clicking" whatever button has focus (buttons fire on keyup).
-    const onUp = (e: KeyboardEvent) => {
-      const tag = (e.target as HTMLElement | null)?.tagName ?? "";
-      if (e.key === " " && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) e.preventDefault();
-    };
     window.addEventListener("keydown", onKey);
-    window.addEventListener("keyup", onUp);
     return () => {
       window.removeEventListener("keydown", onKey);
-      window.removeEventListener("keyup", onUp);
     };
   }, []);
 
@@ -169,6 +165,10 @@ export function WalkthroughPlayer({ profile, walkthrough: w, controller, vars, o
               <figcaption>Back, seen from behind (your left hand is on the right)</figcaption>
             </figure>
           )}
+          {cur.step.light && <p className="light-caption small">
+              <span aria-hidden>💡 </span>
+              {describeLight(cur.step.light)}
+            </p>}
         </div>
 
         <div className="player-steps">
@@ -231,15 +231,15 @@ export function WalkthroughPlayer({ profile, walkthrough: w, controller, vars, o
               <kbd>Space</kbd> play/pause · <kbd>←</kbd> <kbd>→</kbd> steps
             </span>
           </div>
-          <div className="dots" role="tablist" aria-label="Steps">
+          <div className="dots" role="group" aria-label="Jump to step">
             {steps.map((st, i) => {
               const c = s.checks[i];
               return (
                 <button
                   key={i}
                   type="button"
-                  role="tab"
-                  aria-selected={i === s.index}
+                  aria-current={i === s.index ? "step" : undefined}
+                  aria-label={`Step ${i + 1}${c === "passed" ? " (check passed)" : c === "failed" ? " (check failed)" : ""}`}
                   title={st.text}
                   className={`dot${i === s.index ? " cur" : i < s.index || s.finished ? " done" : ""}${c === "passed" ? " ok" : c === "failed" ? " bad" : ""}`}
                   onClick={() => dispatch({ type: "goto", index: i })}

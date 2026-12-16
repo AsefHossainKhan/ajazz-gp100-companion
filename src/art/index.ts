@@ -6,5 +6,5 @@ export {
   type ControllerBackProps,
   type StickTilt,
 } from "./ControllerArt";
-export { lightLook, lightsByTarget, LIGHT_COLORS } from "./light";
+export { lightLook, lightsByTarget, describeLight, LIGHT_COLORS } from "./light";
 export * from "./padMap";

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <!-- GP100 Companion app icon: a plain, original gamepad glyph (no brand marks). -->
+  <rect x="32" y="32" width="960" height="960" rx="216" fill="#1c1f26"/>
+  <path d="M332 300h360c96 0 150 62 178 180 30 126 22 236-46 254-56 15-100-30-142-92H366c-42 62-86 107-142 92-68-18-76-128-46-254 28-118 82-180 154-180z" fill="#e0442f"/>
+  <g fill="#1c1f26">
+    <rect x="290" y="402" width="48" height="148" rx="12"/>
+    <rect x="240" y="452" width="148" height="48" rx="12"/>
+    <circle cx="728" cy="420" r="30"/>
+    <circle cx="728" cy="532" r="30"/>
+    <circle cx="672" cy="476" r="30"/>
+    <circle cx="784" cy="476" r="30"/>
+  </g>
+  <circle cx="512" cy="400" r="34" fill="#f4f6ff"/>
+</svg>

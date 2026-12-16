@@ -21,6 +21,13 @@ Bluetooth and the wired modes are detected, but have had less testing.
   see the result (for example "press M1 now" and the tester shows the button you recorded).
 - **My Setup:** a local note of what you set (paddle → button, RGB mode, vibration, turbo), because
   the controller can't be read back.
+- **About & Help:** a short FAQ and a **Report a problem** button that opens a GitHub issue with the app
+  version, connection mode and Windows version filled in (you see the text first; nothing else is included).
+- **Settings:** light/dark theme, the update check, and "reset all data". If several controllers are
+  connected, the app asks which one to show.
+
+**Update check:** once a day at most, the app asks the GitHub API which releases exist and shows a notice
+if there's a newer one. It never downloads anything. Turn it off under Settings.
 
 ## What it can't do
 
@@ -88,6 +95,20 @@ The build puts `gp100-companion.exe` (the portable exe) in `src-tauri/target/rel
 
 Walkthrough steps use `{variable}` tokens (e.g. `{paddle}`) in `text` and `highlight`; a walkthrough's
 `variables` lists the control ids the user picks from.
+
+## Making a release
+
+Releases are built by GitHub Actions (`.github/workflows/release.yml`) on a `v*` tag. CI
+(`.github/workflows/ci.yml`) runs `pnpm check` and `cargo test` on every push and pull request.
+
+1. Bump the version everywhere (package.json, Cargo.toml, Cargo.lock, tauri.conf.json):
+   `pnpm version:set 0.2.0` (or `0.2.0-alpha.2` for a pre-release).
+2. Commit and push to `main`; wait for CI to pass.
+3. Tag and push the tag: `git tag v0.2.0` then `git push origin v0.2.0`.
+4. The Release workflow checks that the tag matches the app version, builds on `windows-latest`, and
+   uploads `GP100-Companion-<version>-setup.exe`, `GP100-Companion-<version>-portable.exe` and
+   `SHA256SUMS.txt` to a **draft** release (marked pre-release when the version has a `-`).
+5. Open the draft on the Releases page, check the notes and files, and click **Publish release**.
 
 ## Contributing
 

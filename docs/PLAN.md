@@ -52,7 +52,7 @@ Later, optional: PC-side remapping (virtual pad via ViGEmBus + HidHide) for true
 5. **Guided settings.** Data-driven walkthrough player (play/pause/step, like the prototype `gp100-paddle-mapping.html`) for
    paddle macros (pick paddle → pick button → guided record → live verify), RGB modes/brightness, vibration level, turbo + rate,
    mode switching, calibration, sleep/lock. A saved local "my setup" record.
-6. **Polish and ship.** App icon, about/help, error states (no controller, wrong mode), settings persistence, installer + portable exe,
+6. **Polish and ship.** *(done 2026-12-16)* App icon, about/help, error states (no controller, wrong mode), settings persistence, installer + portable exe,
    README for friends (SmartScreen "unknown publisher" note), version 0.1.0.
 7. **GP100 profile** (later): spec from step 1 → second profile + art; picker enables it.
 

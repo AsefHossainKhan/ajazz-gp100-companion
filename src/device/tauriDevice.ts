@@ -6,6 +6,7 @@ import { nullDevice, type BatteryInfo, type DeviceSource, type Detection, type P
 export const PAD_STATE_EVENT = "pad-state";
 
 export const tauriDevice: DeviceSource = {
+  kind: "desktop",
   onState(cb) {
     let stop: (() => void) | null = null;
     let cancelled = false;
@@ -25,6 +26,7 @@ export const tauriDevice: DeviceSource = {
   battery: () => invoke<BatteryInfo>("device_battery"),
   rumble: (left, right, durationMs) => invoke("device_rumble", { left, right, durationMs }),
   stopRumble: () => invoke("device_rumble_stop"),
+  setSlot: (slot) => invoke("device_set_slot", { slot }),
 };
 
 /** The real device in the desktop app; a null device in a plain browser. */

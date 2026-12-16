@@ -40,6 +40,8 @@ export interface PadState {
   slot: number | null;
   /** Which of the 4 XInput slots have a pad. */
   slots: [boolean, boolean, boolean, boolean];
+  /** Slot the user picked when several pads are connected; null = automatic. */
+  preferredSlot: number | null;
   /** XInput dwPacketNumber; changes whenever the input changes. */
   packet: number;
   buttonsRaw: number;
@@ -105,6 +107,8 @@ export interface BatteryInfo {
 }
 
 export interface DeviceSource {
+  /** "desktop" = the real device layer; "none" = no device access (browser preview, tests). */
+  kind: "desktop" | "none";
   /** Subscribe to state snapshots; returns an unsubscribe function. */
   onState(cb: (s: PadState) => void): () => void;
   state(): Promise<PadState>;
@@ -113,6 +117,8 @@ export interface DeviceSource {
   /** XInputSetState: motor speeds 0..65535; stops by itself after durationMs (max 3000). */
   rumble(left: number, right: number, durationMs: number): Promise<void>;
   stopRumble(): Promise<void>;
+  /** Which XInput slot (0..3) to show when several pads are connected; null = automatic. */
+  setSlot(slot: number | null): Promise<void>;
 }
 
 const zeroStick: Stick = { x: 0, y: 0, nx: 0, ny: 0, dx: 0, dy: 0 };
@@ -122,6 +128,7 @@ export const emptyPadState: PadState = {
   connected: false,
   slot: null,
   slots: [false, false, false, false],
+  preferredSlot: null,
   packet: 0,
   buttonsRaw: 0,
   pressed: [],
@@ -140,6 +147,7 @@ export const emptyPadState: PadState = {
 
 /** No device, nothing sent anywhere (browser preview, tests). */
 export const nullDevice: DeviceSource = {
+  kind: "none",
   onState: (cb) => {
     cb(emptyPadState);
     return () => {};
@@ -156,4 +164,5 @@ export const nullDevice: DeviceSource = {
   }),
   rumble: async () => {},
   stopRumble: async () => {},
+  setSlot: async () => {},
 };

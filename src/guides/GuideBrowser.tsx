@@ -4,7 +4,7 @@
  * connection pill.
  */
 import { useState, type ReactNode } from "react";
-import type { Controller } from "../device";
+import { situation, type Controller } from "../device";
 import type { Profile } from "../profiles";
 import type { Walkthrough } from "../profiles/schema";
 import { ConfidenceBadge } from "../pages/PageView";
@@ -95,13 +95,26 @@ export function QuestionAsk({ profile, id }: { profile: Profile; id: string }) {
 }
 
 export function ConnectionPill({ profile, controller }: { profile: Profile; controller: Controller }) {
-  const { state, detection } = controller;
-  const mode = profile.connectionModes.find((m) => m.id === detection?.modeId);
-  const on = state.connected || (mode && mode.api !== "xinput");
+  const s = situation(profile.connectionModes, controller.state, controller.detection, controller.health);
+  const on = s.kind === "connected";
+  const text =
+    s.kind === "connected"
+      ? `Connected${s.mode ? `: ${s.mode.label}` : ""}`
+      : s.kind === "asleep"
+        ? "Asleep: tap Home to wake it"
+        : s.kind === "other-mode"
+          ? `In ${s.mode.label}: live checks need X-INPUT`
+          : s.kind === "failed"
+            ? "Controller reader stopped"
+            : s.kind === "browser"
+              ? "Browser preview: no controller"
+              : s.kind === "starting"
+                ? "Looking for the controller…"
+                : "Not connected: plug in and tap Home";
   return (
-    <span className={`status-pill${on ? " on" : ""}`}>
-      <span className="led" />
-      {on ? `Connected${mode ? `: ${mode.label}` : ""}` : "Not connected: tap Home to wake it"}
+    <span className={`status-pill${on ? " on" : ""}`} role="status">
+      <span className="led" aria-hidden />
+      {text}
     </span>
   );
 }

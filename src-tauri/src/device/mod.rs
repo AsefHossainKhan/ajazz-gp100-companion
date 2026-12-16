@@ -21,7 +21,7 @@ pub use imp::*;
 
 #[cfg(windows)]
 mod imp {
-    use std::sync::atomic::{AtomicU64, Ordering};
+    use std::sync::atomic::{AtomicI32, AtomicU64, Ordering};
     use std::sync::{Arc, Mutex};
     use std::thread;
     use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
@@ -36,11 +36,18 @@ mod imp {
     const EMIT_PERIOD: Duration = Duration::from_millis(16); // ~60 Hz to the UI
     const SCAN_PERIOD: Duration = Duration::from_millis(1000); // empty slots
 
-    #[derive(Default)]
     pub struct Device {
         state: Mutex<PadState>,
         /// Bumped by every rumble command; a pending auto-stop only fires if unchanged.
         rumble_gen: AtomicU64,
+        /// XInput slot the user picked (0..=3), or -1 for automatic.
+        preferred: AtomicI32,
+    }
+
+    impl Default for Device {
+        fn default() -> Self {
+            Self { state: Mutex::default(), rumble_gen: AtomicU64::new(0), preferred: AtomicI32::new(-1) }
+        }
     }
 
     pub type Shared = Arc<Device>;
@@ -85,10 +92,9 @@ mod imp {
                     }
                 }
                 last_scan = Instant::now();
-                if active.is_none() {
-                    active = (0..4u32).find(|&s| slots[s as usize]);
-                }
             }
+            let preferred = u32::try_from(dev.preferred.load(Ordering::Relaxed)).ok();
+            active = model::choose_slot(slots, active, preferred);
 
             let mut snap = PadState { guide_api, ..Default::default() };
             if let Some(slot) = active {
@@ -133,6 +139,7 @@ mod imp {
             }
 
             snap.slots = slots;
+            snap.preferred_slot = preferred;
             snap.guide_seen = guide_seen;
             snap.poll_hz = poll_hz;
             snap.packet_hz = packet_hz;
@@ -221,6 +228,19 @@ mod imp {
         Ok(())
     }
 
+    /// Picks which XInput slot to show when more than one pad is connected
+    /// (0..=3), or `None` to go back to automatic. Reads only; sends nothing.
+    #[tauri::command]
+    pub fn device_set_slot(dev: State<'_, Shared>, slot: Option<u32>) -> Result<(), String> {
+        let v = match slot {
+            None => -1,
+            Some(s) if s < 4 => s as i32,
+            Some(s) => return Err(format!("No XInput slot {}", s + 1)),
+        };
+        dev.preferred.store(v, Ordering::Relaxed);
+        Ok(())
+    }
+
     /// Stops both motors on every slot that has a pad.
     #[tauri::command]
     pub fn device_rumble_stop(dev: State<'_, Shared>) {
@@ -255,4 +275,8 @@ mod imp {
     }
     #[tauri::command]
     pub fn device_rumble_stop() {}
+    #[tauri::command]
+    pub fn device_set_slot(_slot: Option<u32>) -> Result<(), String> {
+        Ok(())
+    }
 }
