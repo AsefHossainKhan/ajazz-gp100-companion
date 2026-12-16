@@ -54,6 +54,8 @@ Later, optional: PC-side remapping (virtual pad via ViGEmBus + HidHide) for true
    mode switching, calibration, sleep/lock. A saved local "my setup" record.
 6. **Polish and ship.** *(done 2026-12-16)* App icon, about/help, error states (no controller, wrong mode), settings persistence, installer + portable exe,
    README for friends (SmartScreen "unknown publisher" note), version 0.1.0.
+6b. **Config-protocol research** *(done 2026-12-16, not pursued)*: can the app set things on the controller for the user? Findings in
+   `docs/research-config-protocol.md`; README asks others to report if they find a working route.
 7. **GP100 profile** (later): spec from step 1 → second profile + art; picker enables it.
 
 ## Rules for every step session

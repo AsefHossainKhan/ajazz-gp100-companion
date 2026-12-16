@@ -38,6 +38,26 @@ if there's a newer one. It never downloads anything. Turn it off under Settings.
 - The only thing the app ever sends to the controller is the rumble test. It never writes to the dongle's
   firmware-update interface (`1A34:F517`).
 
+### Help wanted: setting things from the PC
+
+We looked into whether the app could change settings for you (record paddle macros, set RGB, vibration
+or turbo) instead of only guiding you through the combos. The full findings, with sources, are in
+[docs/research-config-protocol.md](docs/research-config-protocol.md). In short:
+
+| Route | Status |
+|---|---|
+| Pressing the combo buttons from the PC | Not possible: the controller reads combos from its own physical buttons |
+| XInput / Xbox Bluetooth output | Not possible: rumble (and a player light) only |
+| Dongle's `1A34:F517` "Receiver Update" interface | Firmware-update channel, protocol unknown. **Risk of bricking the dongle** |
+| Switch Pro mode commands (`057E:2009`) | Standard reads may work; no known way to change settings |
+| **GameMacro** phone app (iPhone; documented for the plain GP100) | Unknown whether the GP100 NS supports it |
+
+This project doesn't pursue these further. If you find a way that works on the GP100 NS, such as a
+settings protocol, the GameMacro app pairing with it, or an official tool, please
+[open an issue](https://github.com/AsefHossainKhan/ajazz-gp100-companion/issues) with what you tried.
+Anything that writes to the controller or dongle is **at your own risk**: a failed firmware write can
+leave it unusable.
+
 ## Download and install
 
 Get the latest build from the [Releases](https://github.com/AsefHossainKhan/ajazz-gp100-companion/releases) page.
